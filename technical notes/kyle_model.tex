@@ -34,7 +34,7 @@
 
 The main text estimates price impact by regressing price changes on net order flow and reports a slope of about $1.95$ cents per thousand shares. That regression presumes what it measures. It assumes the true relationship is linear, that a single coefficient summarizes it, and that the coefficient means something economic rather than being an artifact of the sample. None of the three is obvious.
 
-A market maker quoting prices faces a mixture of counterparties. Some trade because they know something about the asset that the maker does not; others trade for reasons unconnected to value, needing cash or rebalancing a portfolio. The maker cannot tell them apart, and every trade the maker fills against the first kind loses money on average. Quoting a price that ignores order flow would therefore be ruinous, and quoting one that responds too sharply would drive away the uninformed flow that pays the bills. Kyle's contribution is to show that this problem has a unique solution, that the solution is exactly linear, and that its slope has a closed form in terms of how much private information exists and how much noise trading hides it.
+A market maker quoting prices faces a mixture of counterparties. Some trade because they know something about the asset that the maker does not; others trade for reasons unconnected to value, needing cash or rebalancing a portfolio. The maker cannot tell them apart, and every trade the maker fills against the first kind loses money on average. Quoting a price that ignores order flow would therefore be ruinous, and quoting one that responds too sharply would drive away the uninformed flow from which the maker earns its revenue. Kyle's contribution is to show that this problem has a unique solution, that the solution is exactly linear, and that its slope has a closed form in terms of how much private information exists and how much noise trading hides it.
 
 \section{The Model}
 \label{sec:model}
@@ -53,7 +53,7 @@ The maker's zero-profit condition is what makes the model a model rather than an
 
 \begin{remark}[There is no market-clearing condition]
 \label{rem:clearing}
-Nothing above requires excess demand to vanish, and it is worth being explicit that the price here is not a Walrasian one. The maker is the residual counterparty and absorbs $-y$ whatever arrives, so generically $y \ne 0$; the quantity side imposes no restriction and determines nothing. What pins the price down is the zero-profit condition instead, and it binds conditional on $y$ rather than merely on average, which is strictly stronger: the maker breaks even at every realization of order flow, so there is no cross-subsidy in which large imbalances are priced at a loss and small ones recoup it. Price does not clear quantity here; it clears information. The contrast with the companion note on the Brock-Hommes adaptive belief system is exact: there the risky asset is in zero net supply, aggregate demand across belief types must sum to zero by assumption, and the price is whatever level forces it to. Both models deliver a price, but only one of them delivers it by balancing quantities.
+Nothing above requires excess demand to vanish, and it is worth being explicit that the price here is not a Walrasian one. The maker is the residual counterparty and absorbs $-y$ whatever arrives, so generically $y \ne 0$; the quantity side imposes no restriction and determines nothing. What pins the price down is the zero-profit condition instead, and it binds conditional on $y$ rather than merely on average, which is strictly stronger: the maker breaks even at every realization of order flow, so there is no cross-subsidy in which large imbalances are priced at a loss and small ones recoup it. Price does not clear quantity here; it clears information. The contrast with the companion note on the Brock--Hommes adaptive belief system is exact: there the risky asset is in zero net supply, aggregate demand across belief types must sum to zero by assumption, and the price is whatever level forces it to. Both models deliver a price, but only one of them delivers it by balancing quantities.
 \end{remark}
 
 \begin{remark}
@@ -155,9 +155,9 @@ This is the model's central economic statement, and it is worth reading slowly. 
 \label{cor:half}
 In equilibrium,
 \begin{equation*}
-\operatorname{Var}(v \mid y) = \tfrac12\Sigma_0 ,
+\operatorname{Var}(v \mid y) = \frac{1}{2}\Sigma_0 ,
 \end{equation*}
-independent of both $\Sigma_0$ and $\sigma_u$.
+so the fraction of the prior variance that trading removes, one half, does not depend on $\Sigma_0$ or $\sigma_u$.
 \end{corollary}
 
 \begin{proof}
@@ -231,7 +231,7 @@ $\Sigma_0 = 4$, $\sigma_u = 1$ & $1.000$ & $1.00$ \\
 $\Sigma_0 = 4$, $\sigma_u = 6$ & $0.167$ & $6.00$ \\
 \bottomrule
 \end{tabular}
-\caption{$\lambda$ rises with the square root of the value uncertainty an insider might know about, and falls in proportion to the noise trading that hides them.}
+\caption{$\lambda$ rises with the square root of the value uncertainty an insider might know about, and falls in proportion to the noise trading that hides the insider's orders.}
 \label{tab:comparative}
 \end{table}
 
@@ -289,11 +289,11 @@ The maker's simulated profit should sit at zero to within Monte Carlo error, and
 
 \paragraph{One informed trader.} The insider is a monopolist in information and internalizes their own price impact, which is what makes $\beta$ finite. With $n$ competing insiders each observing $v$, they compete away that restraint, aggregate trading becomes more aggressive, $\lambda$ falls, and prices become more revealing; in the limit of many insiders the price reveals $v$ almost fully and informed profits vanish.
 
-\paragraph{Normality.} Joint normality is what makes $E[v\mid y]$ linear, and it is doing heavy lifting: it converts a hard functional fixed-point problem into two scalar equations. With non-Gaussian value or noise the equilibrium pricing rule is generally nonlinear, and the tidy $\lambda\beta = 1/2$ does not survive.
+\paragraph{Normality.} Joint normality is what makes $E[v\mid y]$ linear, and the result depends on it: it converts a hard functional fixed-point problem into two scalar equations. With non-Gaussian value or noise the equilibrium pricing rule is generally nonlinear, and the tidy $\lambda\beta = 1/2$ does not survive.
 
-\paragraph{A single batch.} All trading happens at once, so there is no learning dynamic. Kyle's own multi-period extension has the insider spread trading across rounds to disguise it, with information revealed at a constant rate and $\lambda$ constant over time; that structure is the theoretical ancestor of the execution-scheduling problem the main text's optimal-execution material and the companion note on the Almgren-Chriss framework both address.
+\paragraph{A single batch.} All trading happens at once, so there is no learning dynamic. Kyle's own multi-period extension has the insider spread trading across rounds to disguise it, with information revealed at a constant rate and $\lambda$ constant over time; that structure is the theoretical ancestor of the execution-scheduling problem the main text's optimal-execution material and the companion note on the Almgren--Chriss framework both address.
 
-\paragraph{No inventory.} The maker is risk neutral with unlimited capital, so quotes depend only on information, never on the position accumulated. Relaxing this is what the companion note on the Avellaneda-Stoikov market-making model does, where the reservation price shifts with inventory even when no new information has arrived.
+\paragraph{No inventory.} The maker is risk neutral with unlimited capital, so quotes depend only on information, never on the position accumulated. Relaxing this is what the companion note on the Avellaneda--Stoikov market-making model does, where the reservation price shifts with inventory even when no new information has arrived.
 
 \paragraph{Exogenous noise trading.} The noise traders lose $\sigma_u\sqrt{\Sigma_0}/2$ in expectation and never stop. A model in which they could withdraw would have no equilibrium of this form, which is a real limitation given that the empirical liquidity droughts practitioners care about most look exactly like uninformed traders leaving.
 

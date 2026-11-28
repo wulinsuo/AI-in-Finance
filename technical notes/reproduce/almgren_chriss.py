@@ -53,8 +53,8 @@ T = N * tau
 sigma, eta, lam = 0.02, 0.01, 0.5  # $/share/interval, temp impact, risk aversion
 eta_t = eta / tau                  # gamma neglected: eta~ = eta/tau
 
-c = 1 + lam * sigma**2 * tau**2 / (2 * eta_t)
-check("cosh(kappa~ tau) = 1 + lam sigma^2 tau^2 / (2 eta~)", c, 1.01, dp=2)
+c = 1 + lam * sigma**2 * tau / (2 * eta_t)   # eta~ = eta/tau - gamma/2, so tau (not tau^2)
+check("cosh(kappa~ tau) = 1 + lam sigma^2 tau / (2 eta~)", c, 1.01, dp=2)
 kt = math.acosh(c) / tau
 check("exact discrete kappa~", kt, 0.14130, dp=5)
 
@@ -96,12 +96,12 @@ check("exact x_1 (restated)", x_opt[1], 194.3, dp=1)
 
 # Limiting behaviour visible in the same example
 lam0 = 1e-12
-k0 = math.acosh(1 + lam0 * sigma**2 * tau**2 / (2 * eta_t)) / tau
+k0 = math.acosh(1 + lam0 * sigma**2 * tau / (2 * eta_t)) / tau
 x0 = X * np.sinh(k0 * (T - t)) / np.sinh(k0 * T)
 claim("lambda -> 0 reproduces the uniform column", np.max(np.abs(x0 - x_uni)) < 1e-4,
       f"max diff {np.max(np.abs(x0 - x_uni)):.2e}")
 lam_big = lam * 1e3
-kb = math.acosh(1 + lam_big * sigma**2 * tau**2 / (2 * eta_t)) / tau
+kb = math.acosh(1 + lam_big * sigma**2 * tau / (2 * eta_t)) / tau
 xb = X * np.sinh(kb * (T - t)) / np.sinh(kb * T)
 claim("lambda x 1000 liquidates within the first interval or two (x_2 < 1% of X)",
       xb[2] < 0.01 * X, f"x_1={xb[1]:.2f}, x_2={xb[2]:.3f}")

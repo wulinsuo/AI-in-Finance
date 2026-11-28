@@ -64,8 +64,8 @@ reproduced by the chapter's companion notebook.
 - C. [A Career Map: Roles, Chapters, and Preparation](chapters/appendix_careers.pdf)
 
 **Technical notes.** Ten standalone derivations of results the book uses without proof (the Kelly
-criterion, the Roll spread estimator, Almgren-Chriss, Avellaneda-Stoikov, Kaplan-Meier, Brock-Hommes,
-the Vasicek single-factor model, the sampling error of the Sharpe ratio, Black-Litterman, and the Kyle
+criterion, the Roll spread estimator, Almgren–Chriss, Avellaneda–Stoikov, Kaplan–Meier, Brock–Hommes,
+the Vasicek single-factor model, the sampling error of the Sharpe ratio, Black–Litterman, and the Kyle
 model) are in [technical notes/](technical%20notes/). They are optional reading.
 
 ## Running the notebooks

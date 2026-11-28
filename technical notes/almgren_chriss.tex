@@ -14,7 +14,7 @@
 \newtheorem*{example}{Example}
 \newtheorem{assumption}{Assumption}
 
-\title{The Almgren-Chriss Optimal Execution Model: A Complete Derivation}
+\title{The Almgren--Chriss Optimal Execution Model: A Complete Derivation}
 \author{Wulin Suo}
 \date{}
 
@@ -22,7 +22,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent This note derives the Almgren and Chriss (2001) optimal execution model from first principles. Starting from a discrete-time model of permanent and temporary price impact, it derives the exact mean and variance of implementation shortfall for an arbitrary trading trajectory, sets up the mean-variance execution objective, and solves the resulting discrete first-order condition explicitly, obtaining the closed-form trading trajectory $x_j = X\sinh(\tilde\kappa(T-t_j))/\sinh(\tilde\kappa T)$. It verifies the two limiting cases, a risk-neutral trader recovering the uniform (TWAP) schedule and an infinitely risk-averse trader recovering immediate liquidation, establishes the efficient frontier traced out as risk aversion varies, and takes the continuous-time limit to recover the standard urgency parameter $\kappa=\sqrt{\lambda\sigma^2/\eta}$. It closes with a worked numerical example and a discussion of the model's assumptions and the principal directions in which the literature has since extended it.
+\noindent This note derives the Almgren and Chriss (2001) optimal execution model from first principles. Starting from a discrete-time model of permanent and temporary price impact, it derives the exact mean and variance of implementation shortfall for an arbitrary trading trajectory, sets up the mean-variance execution objective, and solves the resulting discrete first-order condition explicitly, obtaining the closed-form trading trajectory $x_j = X\sinh(\tilde\kappa(T-t_j))/\sinh(\tilde\kappa T)$. It verifies the two limiting cases, a risk-neutral trader recovering the uniform, time-weighted average price (TWAP) schedule and an infinitely risk-averse trader recovering immediate liquidation, establishes the efficient frontier traced out as risk aversion varies, and takes the continuous-time limit to recover the standard urgency parameter $\kappa=\sqrt{\lambda\sigma^2/\eta}$. It closes with a worked numerical example and a discussion of the model's assumptions and the principal directions in which the literature has since extended it.
 \end{abstract}
 
 \section{The Problem: Trading Off Impact Cost Against Timing Risk}
@@ -42,7 +42,7 @@ The price that would prevail absent the trader's own activity follows an arithme
 S_k = S_{k-1} - \tau\, g\!\left(\frac{n_k}{\tau}\right) + \sigma\sqrt{\tau}\,\xi_k, \qquad k=1,\dots,N,
 \label{eq:price}
 \end{equation}
-where $\{\xi_k\}$ is an i.i.d.\ sequence of mean-zero, unit-variance shocks, $\sigma>0$ is the price's per-period volatility, and $g(\cdot)$ is the \emph{permanent impact} function: trading at rate $n_k/\tau$ during interval $k$ shifts the reference price by $\tau g(n_k/\tau)$, and this shift persists for the remainder of the execution.
+where $\{\xi_k\}$ is an independent and identically distributed sequence of mean-zero, unit-variance shocks, $\sigma>0$ is the price's per-period volatility, and $g(\cdot)$ is the \emph{permanent impact} function: trading at rate $n_k/\tau$ during interval $k$ shifts the reference price by $\tau g(n_k/\tau)$, and this shift persists for the remainder of the execution.
 \end{assumption}
 
 \begin{assumption}[Temporary impact]
@@ -60,7 +60,7 @@ where $h(\cdot)$ is the \emph{temporary impact} function, reflecting the cost of
 $g(v)=\gamma v$ and $h(v)=\eta v$ for constants $\gamma,\eta>0$.
 \end{assumption}
 
-Assumption~\ref{ass:linear} is the tractable special case this note solves in closed form; Section~\ref{sec:discussion} discusses what changes when it is relaxed. \emph{Implementation shortfall} is defined as the shortfall of realized sale proceeds below the initial paper value of the position,
+Assumption~\ref{ass:linear} is the tractable special case this note solves in closed form; Section~\ref{sec:discussion} discusses what changes when it is relaxed. The notation follows Almgren and Chriss's paper; the main text writes the risk-aversion parameter $\lambda$ of Section~\ref{sec:derivation} as $\phi$, the urgency $\tilde\kappa$ as $\omega$, and the permanent-impact coefficient $\gamma$ as $\theta$, because its chapter already uses $\lambda$, $\kappa$ and $\gamma$ for other models. \emph{Implementation shortfall} is defined as the shortfall of realized sale proceeds below the value of the position at the initial price $S_0$,
 \begin{equation}
 \text{IS} = X S_0 - \sum_{k=1}^{N} n_k \tilde S_k.
 \label{eq:ISdef}
@@ -136,7 +136,7 @@ x_j = X\,\frac{\sinh\big(\tilde\kappa(T-t_j)\big)}{\sinh(\tilde\kappa T)}, \qqua
 \end{equation}
 where $\tilde\kappa>0$ solves
 \begin{equation}
-\cosh(\tilde\kappa\tau) = 1+\frac{\lambda\sigma^2\tau^2}{2\tilde\eta}.
+\cosh(\tilde\kappa\tau) = 1+\frac{\lambda\sigma^2\tau}{2\tilde\eta}.
 \label{eq:kappadef}
 \end{equation}
 \end{theorem}
@@ -153,9 +153,9 @@ Substituting
 \begin{equation*}
 n_{j+1}-n_j = (x_j-x_{j+1})-(x_{j-1}-x_j) = 2x_j-x_{j+1}-x_{j-1}
 \end{equation*}
-and rearranging,
+and dividing by $\tilde\eta$ gives $x_{j+1}+x_{j-1} = \big(2+\lambda\sigma^2\tau/\tilde\eta\big)\,x_j$, that is,
 \begin{equation}
-x_{j+1} - 2\cosh(\tilde\kappa\tau)\,x_j + x_{j-1} = 0, \qquad \cosh(\tilde\kappa\tau) := 1+\frac{\lambda\sigma^2\tau^2}{2\tilde\eta},
+x_{j+1} - 2\cosh(\tilde\kappa\tau)\,x_j + x_{j-1} = 0, \qquad \cosh(\tilde\kappa\tau) := 1+\frac{\lambda\sigma^2\tau}{2\tilde\eta},
 \label{eq:diffeq}
 \end{equation}
 a linear, constant-coefficient second-order difference equation with characteristic roots $e^{\pm\tilde\kappa\tau}$ (the definition of $\cosh(\tilde\kappa\tau)$ guarantees $\tilde\kappa$ is a well-defined positive real number, since the right-hand side exceeds $1$ whenever $\lambda,\sigma,\tilde\eta>0$). The general solution is
@@ -168,6 +168,8 @@ for constants $\alpha,\beta$ fixed by the boundary conditions $x_0=X$, $x_N=0$. 
 \end{equation*}
 applied with $a=\tilde\kappa(T-t_j)$. In this form the condition $x_N=0$ is automatic, since $\sinh(0)=0$, and $x_0=X$ fixes $A=X/\sinh(\tilde\kappa T)$, giving Equation~\eqref{eq:trajectory}.
 \end{proof}
+
+Because $\tilde\eta\tau = \eta-\gamma\tau/2$, Equation~\eqref{eq:kappadef} can also be written $\cosh(\tilde\kappa\tau) = 1+\lambda\sigma^2\tau^2/\big(2(\eta-\gamma\tau/2)\big)$, the form Almgren and Chriss give; with $\gamma$ neglected it is the condition the main text quotes.
 
 \section{Limiting Cases and the Continuous-Time Urgency Parameter}
 \label{sec:limits}
@@ -208,11 +210,11 @@ As $\tau\to0$ with $N=T/\tau\to\infty$ and $\eta$ held fixed as the per-unit-tim
 \begin{proof}
 For small $\tilde\kappa\tau$, $\cosh(\tilde\kappa\tau) - 1 \approx \tfrac12(\tilde\kappa\tau)^2$. Equating this to the defining relation~\eqref{eq:kappadef} of Theorem~\ref{thm:trajectory},
 \begin{equation*}
-\tfrac12\,\tilde\kappa^2\tau^2 \approx \frac{\lambda\sigma^2\tau^2}{2\tilde\eta},
+\frac{1}{2}\,\tilde\kappa^2\tau^2 \approx \frac{\lambda\sigma^2\tau}{2\tilde\eta},
 \qquad\text{so}\qquad
-\tilde\kappa^2\to\frac{\lambda\sigma^2}{\tilde\eta}.
+\tilde\kappa^2\approx\frac{\lambda\sigma^2}{\tilde\eta\tau}.
 \end{equation*}
-Rescaling so that $\eta$ itself (rather than $\eta/\tau$) is held fixed as $\tau\to0$, $\tilde\eta=\eta/\tau-\gamma/2\to\eta/\tau$ diverges at the same rate needed to keep $\tilde\eta\tau\to\eta$ finite, and $\gamma\tau/2\to0$ is negligible by comparison. Substituting $\tilde\eta\to\eta/\tau$ into $\tilde\kappa^2\tau^2\to\lambda\sigma^2\tau^2/\tilde\eta$ then gives
+With $\eta$ held fixed, $\tilde\eta\tau=\eta-\gamma\tau/2\to\eta$ as $\tau\to0$, so $\tilde\kappa$ stays bounded, $\tilde\kappa\tau\to0$ justifies the expansion, and
 \begin{equation*}
 \tilde\kappa^2 \;\longrightarrow\; \frac{\lambda\sigma^2}{\eta}. \qedhere
 \end{equation*}
@@ -236,7 +238,7 @@ This is the execution-cost analog of the mean-variance efficient frontier of por
 
 Take $X=250$ shares liquidated over $N=5$ equal intervals, and measure time in intervals, so $\tau=1$ and $T=5$. Prices are in dollars: $\sigma=\$0.02$ per share per interval (a 2\% move on a \$1 reference price; for a stock at price $S_0$, $\sigma$ is the per-interval return volatility times $S_0$), $\eta=0.01$, and $\gamma$ small enough to be neglected ($\tilde\eta\approx\eta/\tau=0.01$). These are the main text's parameters. Units matter here: $\sigma$ must be quoted per unit of the same time in which $\tau$ is measured, and entering a percentage where a dollar amount is meant rescales $\lambda\sigma^2$ and so the urgency. At $\lambda=0.5$,
 \begin{equation*}
-\cosh(\tilde\kappa\tau) = 1+\frac{0.5(0.02)^2(1)^2}{2(0.01)} = 1.01 \;\;\Rightarrow\;\; \tilde\kappa\tau=\tilde\kappa\approx0.14130,
+\cosh(\tilde\kappa\tau) = 1+\frac{0.5(0.02)^2(1)}{2(0.01)} = 1.01 \;\;\Rightarrow\;\; \tilde\kappa\tau=\tilde\kappa\approx0.14130,
 \end{equation*}
 and Equation~\eqref{eq:trajectory} gives the trajectory in Table~\ref{tab:traj}.
 
@@ -258,7 +260,7 @@ Interval $j$ & $t_j$ & $x_j$ (optimal) & $x_j$ (uniform, $\lambda=0$) \\
 \end{tabular}
 \end{table}
 
-The optimal trajectory sells $55.7$ shares in the first interval against a uniform pace of $50.0$, a clear front-loading. The continuous-time urgency $\kappa=\sqrt{\lambda\sigma^2/\eta}=0.14142$ of Corollary~\ref{cor:continuum} is within $0.1\%$ of the exact $\tilde\kappa=0.14130$ here, which is why the main text, using $\kappa$, reports $194.2$ for $x_1$ against the exact $194.3$; Section~\ref{sec:limits}'s two corollaries are visible at the extremes of this same example, since increasing $\lambda$ by several orders of magnitude pulls the schedule toward front-loaded liquidation within the first interval or two, while $\lambda\to0$ reproduces the uniform column exactly.
+The optimal trajectory sells $55.7$ shares in the first interval against a uniform pace of $50.0$, a clear front-loading. The continuous-time urgency $\kappa=\sqrt{\lambda\sigma^2/\eta}=0.14142$ of Corollary~\ref{cor:continuum} is within $0.1\%$ of the exact $\tilde\kappa=0.14130$ here, and the main text uses the exact value and reports $194.3$ for $x_1$; Section~\ref{sec:limits}'s two corollaries are visible at the extremes of this same example, since increasing $\lambda$ by several orders of magnitude pulls the schedule toward front-loaded liquidation within the first interval or two, while $\lambda\to0$ reproduces the uniform column exactly.
 
 \section{Discussion: Assumptions and Extensions}
 \label{sec:discussion}
@@ -267,7 +269,7 @@ The optimal trajectory sells $55.7$ shares in the first interval against a unifo
 Assumption~\ref{ass:linear}'s linear specification is chosen for tractability; empirically, impact is often closer to a concave power law of trading rate (the ``square-root law,'' impact $\propto v^{0.5\text{--}0.6}$). Assumptions~\ref{ass:permanent}--\ref{ass:temporary} also hold $\sigma$, $\gamma$, and $\eta$ fixed over the entire execution window, ignoring intraday liquidity and volatility patterns (such as the well-documented U-shaped intraday volume curve) that a real execution desk must account for.
 
 \subsection{Nonlinear impact}
-Almgren (2003) extends the framework to general convex temporary-impact functions $h(\cdot)$, at the cost of losing the closed-form $\sinh$ trajectory of Theorem~\ref{thm:trajectory}; the optimal schedule must then generally be found by solving the associated Hamilton-Jacobi-Bellman equation numerically or via a discretized dynamic program.
+Almgren (2003) extends the framework to general convex temporary-impact functions $h(\cdot)$, at the cost of losing the closed-form $\sinh$ trajectory of Theorem~\ref{thm:trajectory}; the optimal schedule must then generally be found by solving the associated Hamilton--Jacobi--Bellman equation numerically or via a discretized dynamic program.
 
 \subsection{Order-book resilience}
 Obizhaeva and Wang (2013) replace the reduced-form linear-impact assumption with an explicit, block-shaped limit order book that is depleted by trading and replenishes over time (resiliency), producing optimal trajectories that can include discrete lump-sum trades at the start and end of the horizon rather than the smooth, everywhere-continuous schedule of Equation~\eqref{eq:trajectory}.
@@ -276,7 +278,7 @@ Obizhaeva and Wang (2013) replace the reduced-form linear-impact assumption with
 A portfolio transition, liquidating or rebalancing many positions simultaneously, requires accounting for cross-impact (trading one asset can move a correlated asset's price), generalizing the scalar coefficients $\eta,\gamma$ to matrices and Theorem~\ref{thm:trajectory}'s scalar difference equation to a vector-valued one; Proposition~\ref{prop:frontier}'s efficient-frontier logic carries over directly, but the optimal trajectories are no longer simply proportional to any single asset's own urgency.
 
 \subsection{Adverse selection}
-The model treats impact as a purely mechanical, liquidity-driven cost. Extensions incorporating a Kyle (1985)- or Glosten-Milgrom (1985)-style informed-trading channel allow other participants to infer information from the executing trader's own order flow and trade ahead of it, adding a genuinely adversarial dimension the linear-impact model of Assumptions~\ref{ass:permanent}--\ref{ass:linear} does not capture.
+The model treats impact as a purely mechanical, liquidity-driven cost. Extensions incorporating a Kyle (1985)- or Glosten--Milgrom (1985)-style informed-trading channel allow other participants to infer information from the executing trader's own order flow and trade ahead of it, adding a genuinely adversarial dimension the linear-impact model of Assumptions~\ref{ass:permanent}--\ref{ass:linear} does not capture.
 
 \subsection{Model-free and reinforcement-learning execution}
 Rather than solving a control problem under an assumed impact model, a reinforcement-learning agent can learn an execution policy directly from historical or simulated order-book data, conditioning trade size on the actually observed book rather than committing to Equation~\eqref{eq:trajectory}'s pre-computed schedule. Because the closed-form solution derived here requires only a handful of parameters, it serves as a natural benchmark for such an agent: a correctly implemented learner trained on a simulated market satisfying Assumptions~\ref{ass:permanent}--\ref{ass:linear} should converge toward Theorem~\ref{thm:trajectory}'s trajectory, and a failure to do so is diagnostic of an implementation error rather than a genuinely superior strategy.

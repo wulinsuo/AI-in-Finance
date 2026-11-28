@@ -14,7 +14,7 @@
 \newtheorem*{example}{Example}
 \newtheorem{assumption}{Assumption}
 
-\title{The Black-Litterman Model:\\ A Complete Derivation}
+\title{The Black--Litterman Model:\\ A Complete Derivation}
 \author{Wulin Suo}
 \date{}
 
@@ -22,13 +22,13 @@
 \maketitle
 
 \begin{abstract}
-\noindent This note derives the Black-Litterman model from first principles. It begins with reverse optimization, showing that the unconstrained mean-variance problem inverts to express equilibrium excess returns as $\boldsymbol\Pi = \delta\Sigma w_{\mathrm{mkt}}$, and that the risk-aversion coefficient $\delta$ is pinned down by the market portfolio's own risk and excess return. It then treats the investor's views as noisy linear observations of an unknown mean vector and derives the posterior by conjugate normal updating, obtaining the precision-weighted form that the main text states without proof. The equivalent form used in practice is recovered through the Woodbury identity. The central result is Theorem~\ref{thm:tilt}, a tilt representation showing that the Black-Litterman portfolio is always the market portfolio plus a correction that is exactly linear in the \emph{surprise} $Q - P\boldsymbol\Pi$, the amount by which the investor's views disagree with what the market already implies. Every qualitative property practitioners rely on, that no views returns the market portfolio, that confidence scales the tilt monotonically, and that a view merely agreeing with equilibrium moves nothing, follows as a corollary rather than as a separate assertion. The note closes by reproducing the main text's worked example in full.
+\noindent This note derives the Black--Litterman model from first principles. It begins with reverse optimization, showing that the unconstrained mean-variance problem inverts to express equilibrium excess returns as $\boldsymbol\Pi = \delta\Sigma w_{\mathrm{mkt}}$, and that the risk-aversion coefficient $\delta$ is pinned down by the market portfolio's own risk and excess return. It then treats the investor's views as noisy linear observations of an unknown mean vector and derives the posterior by conjugate normal updating, obtaining the precision-weighted form that the main text states without proof. The equivalent form used in practice is recovered through the Woodbury identity. The central result is Theorem~\ref{thm:tilt}, a tilt representation showing that the Black--Litterman portfolio is always the market portfolio plus a correction that is exactly linear in the \emph{surprise} $Q - P\boldsymbol\Pi$, the amount by which the investor's views disagree with what the market already implies. Every qualitative property practitioners rely on, that no views returns the market portfolio, that confidence scales the tilt monotonically, and that a view merely agreeing with equilibrium moves nothing, follows as a corollary rather than as a separate assertion. The note closes by reproducing the main text's worked example in full.
 \end{abstract}
 
 \section{The Problem: A Mismatch Between What the Optimizer Wants and What an Investor Has}
 \label{sec:problem}
 
-Mean-variance optimization requires a complete vector of expected returns. An investor holding $n$ assets must supply $n$ numbers before the machinery will run at all. Real investors do not have $n$ opinions. They have one or two, usually relative rather than absolute (``equities look cheap against bonds'' rather than ``equities will return $9.2\%$''), and they hold them with varying conviction.
+Mean-variance optimization requires a complete vector of expected returns. An investor holding $n$ assets must supply $n$ numbers before the optimizer will run at all. Real investors do not have $n$ opinions. They have one or two, usually relative rather than absolute (``equities look cheap against bonds'' rather than ``equities will return $9.2\%$''), and they hold them with varying conviction.
 
 The naive response is to estimate every expected return from a historical sample and be done with it. This fails for a reason that is quantitative rather than philosophical: among the inputs to the optimizer, expected returns are both the least precisely estimable and the ones whose errors do the most damage, so the naive procedure loads the largest error into the most sensitive slot. Worse, it gives an investor no way to say how sure they are. A conviction and a guess enter the calculation identically.
 
@@ -88,7 +88,7 @@ Writing $S_{\mathrm{mkt}} = \mu^{\mathrm{e}}_{\mathrm{mkt}}/\sigma_{\mathrm{mkt}
 \section{Views as Noisy Observations}
 \label{sec:bayes}
 
-\begin{assumption}[The Black-Litterman probability model]
+\begin{assumption}[The Black--Litterman probability model]
 \label{ass:bl}
 The vector of true excess returns $\boldsymbol\mu^{\mathrm{e}}$ is unknown and random, with prior
 \begin{equation}
@@ -175,7 +175,7 @@ Form \eqref{eq:woodbury} is more revealing than \eqref{eq:posterior}. The poster
 
 The optimal portfolio under the posterior is obtained by feeding \eqref{eq:woodbury} back into \eqref{eq:forward}. Doing so yields the model's most useful single result.
 
-\begin{theorem}[Black-Litterman weights as a tilt on the market]
+\begin{theorem}[Black--Litterman weights as a tilt on the market]
 \label{thm:tilt}
 Let $w_{\mathrm{BL}} = (\delta\Sigma)^{-1}E[\boldsymbol\mu^{\mathrm{e}}\mid Q]$. Then
 \begin{equation}
@@ -232,7 +232,7 @@ Corollary~\ref{cor:noviews} is the property that distinguishes the model from na
 
 The two free parameters are the model's weakest point and are worth stating honestly.
 
-The scalar $\tau$ measures confidence in the equilibrium prior. Values between $0.01$ and $0.05$ are common, on the reasoning that the standard error of an estimated mean from $T$ observations scales as $1/T$ relative to the return variance itself. Only the ratio matters: inspecting \eqref{eq:tilt}, scaling $\tau$ and $\Omega$ by the same constant leaves $w_{\mathrm{BL}}$ unchanged, so $\tau$ is identified only relative to $\Omega$ and it is meaningless to tune both independently.
+The scalar $\tau$ measures confidence in the equilibrium prior. Values between $0.01$ and $0.05$ are common, on the reasoning that the variance of a mean estimated from $T$ observations is $1/T$ times the return variance, so these values correspond to a prior worth $20$ to $100$ observations. Only the ratio matters: inspecting \eqref{eq:tilt}, scaling $\tau$ and $\Omega$ by the same constant leaves $w_{\mathrm{BL}}$ unchanged, so $\tau$ is identified only relative to $\Omega$ and it is meaningless to tune both independently.
 
 For $\Omega$, the standard device, due to He and Litterman, sets
 \begin{equation}
@@ -321,17 +321,17 @@ The two routes to $w_{\mathrm{BL}}$ in the code above agree to machine precision
 \section{Summary}
 \label{sec:summary}
 
-Reverse optimization (Proposition~\ref{prop:reverse}) turns observed holdings into the excess returns that rationalize them, supplying a prior where naive optimization demands an invention. Treating views as noisy linear observations (Assumption~\ref{ass:bl}) makes the update a conjugate normal calculation, giving the precision-weighted posterior of Theorem~\ref{thm:posterior} and, after a Woodbury rearrangement, the tilt-from-prior form of Theorem~\ref{thm:woodbury}. Feeding that back through the mean-variance solution produces Theorem~\ref{thm:tilt}: the Black-Litterman portfolio is the market portfolio plus a correction lying in the row space of $P$, linear in the surprise $Q - P\boldsymbol\Pi$, and scaled by confidence through $\Omega$. The properties practitioners rely on are corollaries of that one identity, and the parameters $\tau$ and $\Omega$ are identified only as a ratio, which is worth remembering before tuning either.
+Reverse optimization (Proposition~\ref{prop:reverse}) turns observed holdings into the excess returns that rationalize them, supplying a prior where naive optimization demands an invention. Treating views as noisy linear observations (Assumption~\ref{ass:bl}) makes the update a conjugate normal calculation, giving the precision-weighted posterior of Theorem~\ref{thm:posterior} and, after a Woodbury rearrangement, the tilt-from-prior form of Theorem~\ref{thm:woodbury}. Feeding that back through the mean-variance solution produces Theorem~\ref{thm:tilt}: the Black--Litterman portfolio is the market portfolio plus a correction lying in the row space of $P$, linear in the surprise $Q - P\boldsymbol\Pi$, and scaled by confidence through $\Omega$. The properties practitioners rely on are corollaries of that one identity, and the parameters $\tau$ and $\Omega$ are identified only as a ratio, which is worth remembering before tuning either.
 
 \section*{References}
 
 \begin{itemize}
     \item Black, F., and R. Litterman, ``Asset Allocation: Combining Investor Views with Market Equilibrium,'' Goldman Sachs Fixed Income Research, 1990.
     \item Black, F., and R. Litterman, ``Global Portfolio Optimization,'' \emph{Financial Analysts Journal}, vol. 48, no. 5, 1992, pp. 28--43.
-    \item He, G., and R. Litterman, ``The Intuition Behind Black-Litterman Model Portfolios,'' Goldman Sachs Investment Management Research, 1999.
-    \item Idzorek, T., ``A Step-by-Step Guide to the Black-Litterman Model,'' in \emph{Forecasting Expected Returns in the Financial Markets}, Academic Press, 2007.
-    \item Satchell, S., and A. Scowcroft, ``A Demystification of the Black-Litterman Model,'' \emph{Journal of Asset Management}, vol. 1, no. 2, 2000, pp. 138--150.
-    \item Meucci, A., ``The Black-Litterman Approach: Original Model and Extensions,'' in \emph{The Encyclopedia of Quantitative Finance}, Wiley, 2010.
+    \item He, G., and R. Litterman, ``The Intuition Behind Black--Litterman Model Portfolios,'' Goldman Sachs Investment Management Research, 1999.
+    \item Idzorek, T., ``A Step-by-Step Guide to the Black--Litterman Model,'' in \emph{Forecasting Expected Returns in the Financial Markets}, Academic Press, 2007.
+    \item Satchell, S., and A. Scowcroft, ``A Demystification of the Black--Litterman Model,'' \emph{Journal of Asset Management}, vol. 1, no. 2, 2000, pp. 138--150.
+    \item Meucci, A., ``The Black--Litterman Approach: Original Model and Extensions,'' in \emph{The Encyclopedia of Quantitative Finance}, Wiley, 2010.
     \item Chopra, V. K., and W. T. Ziemba, ``The Effect of Errors in Means, Variances, and Covariances on Optimal Portfolio Choice,'' \emph{Journal of Portfolio Management}, vol. 19, no. 2, 1993, pp. 6--11.
     \item Ledoit, O., and M. Wolf, ``Honey, I Shrunk the Sample Covariance Matrix,'' \emph{Journal of Portfolio Management}, vol. 30, no. 4, 2004, pp. 110--119.
 \end{itemize}

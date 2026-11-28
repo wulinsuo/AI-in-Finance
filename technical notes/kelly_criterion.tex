@@ -21,7 +21,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent This note derives the Kelly criterion from first principles: why a repeatable favorable bet raises a sizing question that expected value alone cannot answer, why that question is governed by a geometric rather than an arithmetic average, how the optimal fraction $f^{*}=p-q/b$ falls out of a single first-order condition, why that fraction is a strict global maximum, and why maximizing it is equivalent to maximizing expected logarithmic wealth. It also treats the case where a loss costs only a fraction of the amount wagered rather than the full stake, showing that the resulting Kelly fraction $f_\ell^{*}=p/\ell-q/b$ can rationally exceed one, i.e., can recommend leverage, a possibility the all-or-nothing model rules out entirely. It closes with a worked numerical example, the standard practical refinement (fractional Kelly), and a brief remark connecting the discrete betting problem to its continuous-time, mean-variance analog.
+\noindent This note derives the Kelly criterion from first principles: why a repeatable favorable bet raises a sizing question that expected value alone cannot answer, why that question is governed by a geometric rather than an arithmetic average, how the optimal fraction $f^{*}=p-q/b$ falls out of a single first-order condition, why that fraction is a strict global maximum, and why maximizing it is equivalent to maximizing expected logarithmic wealth. It also treats the case where a loss costs only a fraction of the amount wagered rather than the full stake, showing that the resulting Kelly fraction $f_\ell^{*}=p/\ell-q/b$ can rationally exceed one, which means recommending leverage, a possibility the all-or-nothing model rules out entirely. It closes with a worked numerical example, the standard practical refinement (fractional Kelly), and a brief remark connecting the discrete betting problem to its continuous-time, mean-variance analog.
 \end{abstract}
 
 \section{The Problem: Sizing a Repeated Favorable Bet}
@@ -131,7 +131,7 @@ pb(1-f) = q(1+bf)
 \;\;\Longleftrightarrow\;\;
 pb - q = bf(p+q).
 \end{equation}
-Since $p+q=1$, this reduces to $pb-q = bf$, i.e., $f = (pb-q)/b = p - q/b$, establishing Equation~\eqref{eq:kellyformula}.
+Since $p+q=1$, this reduces to $pb-q = bf$, so $f = (pb-q)/b = p - q/b$, establishing Equation~\eqref{eq:kellyformula}.
 \end{proof}
 
 \begin{corollary}[Sign of the Kelly fraction tracks the sign of the edge]
@@ -166,12 +166,44 @@ $\displaystyle\lim_{f\to 1^{-}} g(f) = -\infty$.
 As $f\to1^-$, $\ln(1-f)\to-\infty$ while $q>0$ is fixed, so $q\ln(1-f)\to-\infty$; the remaining term $p\ln(1+bf)$ is bounded on $[0,1]$, so the sum diverges to $-\infty$.
 \end{proof}
 
-Proposition~\ref{prop:ruin} is the sharpest statement in this note: wagering the entire bankroll on every trial produces an almost-sure growth rate of $-\infty$, i.e., wealth converges to zero with probability one, \emph{regardless of how favorable the bet is}, as long as $q>0$. This is not a claim about risk aversion or variance; it follows purely from Proposition~\ref{prop:sllna} and the fact that a single loss at $f=1$ multiplies wealth by exactly zero, an outcome that occurs with probability one eventually across infinitely many trials, and from which no subsequent win can recover (zero times any finite multiplier remains zero).
+Proposition~\ref{prop:ruin} is the sharpest statement in this note: wagering the entire bankroll on every trial produces an almost-sure growth rate of $-\infty$: wealth converges to zero with probability one, \emph{regardless of how favorable the bet is}, as long as $q>0$. This is not a claim about risk aversion or variance; it follows purely from Proposition~\ref{prop:sllna} and the fact that a single loss at $f=1$ multiplies wealth by exactly zero, an outcome that occurs with probability one eventually across infinitely many trials, and from which no subsequent win can recover (zero times any finite multiplier remains zero).
+
+\section{Worked Numerical Example}
+\label{sec:example}
+
+Take an even-money bet ($b=1$) with a $60\%$ win probability ($p=0.6$, $q=0.4$). Equation~\eqref{eq:edge} gives $E[R] = 0.6(1)-0.4 = 0.2>0$, confirming positive edge, and Equation~\eqref{eq:kellyformula} gives
+\begin{equation}
+f^{*} = 0.6 - \frac{0.4}{1} = 0.2.
+\end{equation}
+Table~\ref{tab:growth} evaluates $g(f) = 0.6\ln(1+f) + 0.4\ln(1-f)$ at several candidate fractions.
+
+\begin{table}[htbp]
+\centering
+\caption{Long-run growth rate $g(f)$ for an even-money, $60\%$-favorable bet}
+\label{tab:growth}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Fraction wagered $f$ & Growth rate $g(f)$ \\
+\midrule
+$0.0$ & $0.0000$ \\
+$0.1$ & $0.0150$ \\
+$0.2\;(=f^{*})$ & $0.0201$ \\
+$0.3$ & $0.0147$ \\
+$0.4$ & $-0.0024$ \\
+$0.5$ & $-0.0340$ \\
+$0.6$ & $-0.0845$ \\
+$0.8$ & $-0.2911$ \\
+$1.0$ & $-\infty$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three features of Table~\ref{tab:growth} are worth naming explicitly. First, $g$ rises from $0$ at $f=0$ to a maximum of approximately $0.0201$ at $f^{*}=0.2$, exactly as Corollary~\ref{cor:sign} and Theorem~\ref{thm:kelly} predict. Second, $g$ turns negative between $f=0.3$ and $f=0.4$ (the exact root is $f\approx0.3894$): wagering roughly $39\%$ or more of wealth on every repetition of this bet, despite its favorable odds, produces a strategy that is mathematically certain to lose money in the long run. Third, wagering half of wealth ($f=0.5$) already gives $g(0.5)\approx-0.0340<0$, and $f=1$ gives $g=-\infty$, certain ruin, confirming Proposition~\ref{prop:ruin} concretely: an investor who evaluates only this single bet's positive expected value, without solving the sizing problem, can easily choose a fraction that guarantees eventual bankruptcy.
 
 \section{Partial Losses: When a Loss Costs Less Than the Full Wager}
 \label{sec:partial-loss}
 
-Section~\ref{sec:setup}'s model assumes a loss forfeits the \emph{entire} amount wagered, which is the right description of a coin-flip casino bet but a poor description of most real trading and investment decisions: a stock position that moves against an investor rarely falls to exactly zero, and many losing trades are closed at a stop-loss well short of a full wipeout. This section relaxes that assumption and shows that doing so changes not just the numbers but a structural conclusion of Section~\ref{sec:properties}: full-Kelly sizing can rationally exceed $100\%$ of wealth, i.e., can recommend leverage, once losses are no longer total.
+Section~\ref{sec:setup}'s model assumes a loss forfeits the \emph{entire} amount wagered, which is the right description of a coin-flip casino bet but a poor description of most real trading and investment decisions: a stock position that moves against an investor rarely falls to exactly zero, and many losing trades are closed at a stop-loss well short of a full wipeout. This section relaxes that assumption and shows that doing so changes not just the numbers but a structural conclusion of Section~\ref{sec:derivation}: full-Kelly sizing can rationally exceed $100\%$ of wealth, which means recommending leverage, once losses are no longer total.
 
 \subsection{The Modified Model}
 
@@ -227,11 +259,11 @@ $f_\ell^{*}>1$ if and only if
 $f_\ell^*>1 \iff p/\ell - q/b > 1 \iff p/\ell > (b+q)/b \iff \ell < pb/(b+q)$, using $\ell,b>0$.
 \end{proof}
 
-Corollary~\ref{cor:partial-leverage} is the qualitatively new result of this section. Under Section~\ref{sec:setup}'s original all-or-nothing loss assumption, Corollary~\ref{cor:bounded} proved $f^{*}<1$ always, so full-Kelly sizing never recommends wagering more than $100\%$ of wealth. Once losses are only partial, that bound no longer holds: for $\ell$ below the threshold in Equation~\eqref{eq:leverage-threshold}, growth-optimal sizing recommends $f_\ell^{*}>1$, i.e., borrowing to wager more than current wealth. This matches a familiar fact about growth-optimal investing that a naive reading of Section~\ref{sec:setup}'s coin-flip model would miss entirely: a diversified equity position essentially never loses its full value in one period, so a Kelly-consistent investor holding such a position can rationally use leverage, the qualitative behavior of the continuous-time fraction $\mu/\sigma^2$ in Remark~\ref{rem:continuous}, which places no ceiling at $f=1$ either.
+Corollary~\ref{cor:partial-leverage} is the qualitatively new result of this section. Under Section~\ref{sec:setup}'s original all-or-nothing loss assumption, Corollary~\ref{cor:bounded} proved $f^{*}<1$ always, so full-Kelly sizing never recommends wagering more than $100\%$ of wealth. Once losses are only partial, that bound no longer holds: for $\ell$ below the threshold in Equation~\eqref{eq:leverage-threshold}, growth-optimal sizing recommends $f_\ell^{*}>1$: borrowing to wager more than current wealth. This matches a familiar fact about growth-optimal investing that a naive reading of Section~\ref{sec:setup}'s coin-flip model would miss entirely: a diversified equity position essentially never loses its full value in one period, so a Kelly-consistent investor holding such a position can rationally use leverage, the qualitative behavior of the continuous-time fraction $\mu/\sigma^2$ in Remark~\ref{rem:continuous}, which places no ceiling at $f=1$ either.
 
 The location of ruin shifts correspondingly. Because $\ln(1-\ell f)\to-\infty$ only as $f\to (1/\ell)^{-}$, the growth rate $g_\ell(f)$ now diverges to $-\infty$ at $f=1/\ell$ rather than at $f=1$: ruin still occurs at exactly the fraction that loses $100\%$ of wealth in a single bad trial, $\ell f=1$, but that fraction is now $1/\ell\ge 1$ rather than fixed at $1$. A short calculation confirms $f_\ell^{*}<1/\ell$ always (when $q>0$), by the identical argument as Corollary~\ref{cor:bounded}, so the modified Kelly fraction remains a strict interior maximizer regardless of how small $\ell$ is.
 
-This model is also exactly the two-point special case of Section~\ref{sec:general}'s general formulation, with per-dollar net return $R=b$ on a win and $R=-\ell$ on a loss rather than $R=-1$; substituting this distribution into the first-order condition of Equation~\eqref{eq:general_foc} reproduces $g_\ell'(f)=0$ above directly.
+This model is also the two-point special case of the general formulation of Section~\ref{sec:general} below, with per-dollar net return $R=b$ on a win and $R=-\ell$ on a loss rather than $R=-1$; substituting this distribution into the first-order condition of Equation~\eqref{eq:general_foc} reproduces $g_\ell'(f)=0$ above directly.
 
 \subsection{Worked Numerical Example}
 \label{sec:partial-example}
@@ -257,8 +289,8 @@ $1.0$ & $0.1386$ & $0.2732$ \\
 $1.2$ & $0.1066$ & $0.2946$ \\
 $1.6\;(=f_{0.3}^{*})$ & $-0.0705$ & $0.3117$ \\
 $2.0\;(=1/\ell \text{ for } \ell=0.5)$ & $-\infty$ & $0.2927$ \\
-$3.0$ & --- & $-0.0893$ \\
-$3.\overline{3}\;(=1/\ell \text{ for } \ell=0.3)$ & --- & $-\infty$ \\
+$3.0$ & undefined & $-0.0893$ \\
+$3.\overline{3}\;(=1/\ell \text{ for } \ell=0.3)$ & undefined & $-\infty$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -267,39 +299,7 @@ Three comparisons are worth making against Table~\ref{tab:growth}. First, both t
 \begin{equation*}
 g_{1.0}(f^{*})\approx0.0201 < g_{0.5}(f_{0.5}^{*})\approx0.1483 < g_{0.3}(f_{0.3}^{*})\approx0.3117,
 \end{equation*}
-confirming the intuitive claim of Corollary~\ref{cor:partial-edge} that a softer downside makes the same win probability and payoff strictly more valuable to exploit. Second, at $f=1.6$, the fraction that is optimal under $\ell=0.3$ is already past the point of negative growth under $\ell=0.5$ ($g_{0.5}(1.6)\approx-0.0705<0$): the same wagered fraction can be prudent or ruinous purely depending on how large a loss actually costs, underscoring that $f^{*}$ is never a property of the win probability and payoff alone. Third, ruin occurs at $f=2.0$ under $\ell=0.5$ and only at $f=3.\overline{3}$ under $\ell=0.3$, illustrating Corollary~\ref{cor:partial-leverage}'s point directly: the levered position $f_{0.3}^{*}=1.6$ that is growth-optimal under $\ell=0.3$ would itself be a step toward ruin under the harsher $\ell=0.5$ loss assumption, a reminder that leverage recommended by a Kelly calculation is only ever as safe as the loss-severity assumption feeding it.
-
-\section{Worked Numerical Example}
-\label{sec:example}
-
-Take an even-money bet ($b=1$) with a $60\%$ win probability ($p=0.6$, $q=0.4$). Equation~\eqref{eq:edge} gives $E[R] = 0.6(1)-0.4 = 0.2>0$, confirming positive edge, and Equation~\eqref{eq:kellyformula} gives
-\begin{equation}
-f^{*} = 0.6 - \frac{0.4}{1} = 0.2.
-\end{equation}
-Table~\ref{tab:growth} evaluates $g(f) = 0.6\ln(1+f) + 0.4\ln(1-f)$ at several candidate fractions.
-
-\begin{table}[htbp]
-\centering
-\caption{Long-run growth rate $g(f)$ for an even-money, $60\%$-favorable bet}
-\label{tab:growth}
-\begin{tabular}{@{}lr@{}}
-\toprule
-Fraction wagered $f$ & Growth rate $g(f)$ \\
-\midrule
-$0.0$ & $0.0000$ \\
-$0.1$ & $0.0150$ \\
-$0.2\;(=f^{*})$ & $0.0201$ \\
-$0.3$ & $0.0147$ \\
-$0.4$ & $-0.0024$ \\
-$0.5$ & $-0.0340$ \\
-$0.6$ & $-0.0845$ \\
-$0.8$ & $-0.2911$ \\
-$1.0$ & $-\infty$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Three features of Table~\ref{tab:growth} are worth naming explicitly. First, $g$ rises from $0$ at $f=0$ to a maximum of approximately $0.0201$ at $f^{*}=0.2$, exactly as Corollary~\ref{cor:sign} and Theorem~\ref{thm:kelly} predict. Second, $g$ turns negative between $f=0.3$ and $f=0.4$ (the exact root is $f\approx0.3894$): wagering roughly $39\%$ or more of wealth on every repetition of this bet, despite its favorable odds, produces a strategy that is mathematically certain to lose money in the long run. Third, wagering half of wealth ($f=0.5$) already gives $g(0.5)\approx-0.0340<0$, and $f=1$ gives $g=-\infty$, i.e., certain ruin, confirming Proposition~\ref{prop:ruin} concretely: an investor who evaluates only this single bet's positive expected value, without solving the sizing problem, can easily choose a fraction that guarantees eventual bankruptcy.
+confirming that a softer downside makes the same win probability and payoff strictly more valuable to exploit. Second, at $f=1.6$, the fraction that is optimal under $\ell=0.3$ is already past the point of negative growth under $\ell=0.5$ ($g_{0.5}(1.6)\approx-0.0705<0$): the same wagered fraction can be prudent or ruinous purely depending on how large a loss actually costs, underscoring that $f^{*}$ is never a property of the win probability and payoff alone. Third, ruin occurs at $f=2.0$ under $\ell=0.5$ and only at $f=3.\overline{3}$ under $\ell=0.3$, illustrating Corollary~\ref{cor:partial-leverage}'s point directly: the levered position $f_{0.3}^{*}=1.6$ that is growth-optimal under $\ell=0.3$ would itself be a step toward ruin under the harsher $\ell=0.5$ loss assumption, a reminder that leverage recommended by a Kelly calculation is only ever as safe as the loss-severity assumption feeding it.
 
 \section{Equivalence to Log-Utility Maximization}
 \label{sec:logutility}
@@ -307,7 +307,7 @@ Three features of Table~\ref{tab:growth} are worth naming explicitly. First, $g$
 The function maximized in Section~\ref{sec:derivation}, $g(f) = E[\ln(1+fR)]$ where $R$ is the per-dollar net return of a single trial, is exactly the expected value of $\ln(W_1/W_0)$, the logarithm of wealth after one round. Maximizing $g(f)$ is therefore identical to choosing the bet size that maximizes the expected utility of an investor with logarithmic utility, $U(W) = \ln W$. This is not a coincidence but the reason the Kelly criterion is often called the \emph{growth-optimal} or \emph{log-optimal} strategy.
 
 \begin{remark}[Why log utility is not an arbitrary modeling choice here]
-Corollary~\ref{cor:dominance} shows that the growth-optimal strategy accumulates more wealth than any other fixed-fraction strategy on almost every sample path, a fact that holds regardless of whether the bettor's own risk preferences happen to coincide with logarithmic utility. This pathwise-dominance result is due to Kelly (1956) and was formalized by Breiman (1961), who proved that, among strategies whose bet fraction may depend on the outcome probabilities but not on the realized wealth path, the Kelly strategy asymptotically outperforms any other essentially different strategy with probability one. The role of $\ln(\cdot)$ here is therefore a consequence of the multiplicative wealth dynamics in Equation~\eqref{eq:product}, via the Strong Law of Large Numbers, rather than an assumption about how the bettor subjectively values wealth.
+Corollary~\ref{cor:dominance} shows that the growth-optimal strategy accumulates more wealth than any other fixed-fraction strategy on almost every sample path, a fact that holds regardless of whether the bettor's own risk preferences happen to coincide with logarithmic utility. The growth-rate argument originates with Kelly (1956) and was made rigorous by Breiman (1961), who proved a stronger statement: no strategy, including one whose bets depend on past outcomes, accumulates asymptotically more wealth than the log-optimal one, and any strategy essentially different from it ends up, with probability one, with a vanishing fraction of the log-optimal wealth. The role of $\ln(\cdot)$ here is therefore a consequence of the multiplicative wealth dynamics in Equation~\eqref{eq:product}, via the Strong Law of Large Numbers, rather than an assumption about how the bettor subjectively values wealth.
 \end{remark}
 
 \section{A General Formulation}
@@ -335,7 +335,7 @@ where $\mu=E[R]$ and $\sigma^2=\mathrm{Var}(R)$ (the approximation $E[R^2]\appro
 \begin{equation}
 f^{*} \;\approx\; \frac{\mu}{\sigma^2},
 \end{equation}
-the continuous-time growth-optimal (Merton) portfolio fraction for an investor with logarithmic utility, and the same quantity that appears, restated in a mean-variance rather than a growth-rate framework, in the portfolio construction and leverage discussions elsewhere in this book. The discrete Kelly fraction of Theorem~\ref{thm:kelly} and the continuous-time fraction $\mu/\sigma^2$ are therefore the same optimization problem viewed at two different time resolutions, connected by the same Taylor expansion that turns a log-return objective into a mean-variance one.
+the continuous-time growth-optimal (Merton) portfolio fraction for an investor with logarithmic utility, and the same quantity that appears, restated in a mean-variance rather than a growth-rate framework, in the main text's portfolio construction and leverage discussions. The discrete Kelly fraction of Theorem~\ref{thm:kelly} and the continuous-time fraction $\mu/\sigma^2$ are therefore the same optimization problem viewed at two different time resolutions, connected by the same Taylor expansion that turns a log-return objective into a mean-variance one.
 \end{remark}
 
 \section{Practical Refinement: Fractional Kelly}

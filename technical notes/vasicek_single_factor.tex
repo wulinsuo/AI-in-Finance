@@ -172,7 +172,7 @@ Equation~\eqref{eq:capital} with $\alpha = 0.999$ is, up to a maturity adjustmen
 \label{eq:baselrho}
 \rho(\text{PD}) \;=\; 0.12\,\frac{1-e^{-50\,\text{PD}}}{1-e^{-50}} \;+\; 0.24\left(1-\frac{1-e^{-50\,\text{PD}}}{1-e^{-50}}\right),
 \end{equation}
-running from $0.24$ for the highest-quality borrowers down towards $0.12$ for the weakest, on the reasoning that a strong firm defaults mainly for systematic reasons while a weak one is already close to idiosyncratic failure. Second, \eqref{eq:capital} is \emph{portfolio-invariant}: the capital charge for a loan depends only on that loan's own $\text{PD}$, $\text{LGD}$ and $\text{EAD}$, never on what else the bank holds. That property is not an accident but a design requirement, and Theorem~\ref{thm:vasicek} is what delivers it, since in the infinitely granular limit each exposure contributes to the tail only through the common factor.
+running from $0.24$ for the highest-quality borrowers down toward $0.12$ for the weakest, on the reasoning that a strong firm defaults mainly for systematic reasons while a weak one is already close to idiosyncratic failure. Second, \eqref{eq:capital} is \emph{portfolio-invariant}: the capital charge for a loan depends only on that loan's own $\text{PD}$, $\text{LGD}$ and $\text{EAD}$, never on what else the bank holds. That property is not an accident but a design requirement, and Theorem~\ref{thm:vasicek} is what delivers it, since in the infinitely granular limit each exposure contributes to the tail only through the common factor.
 
 \section{Worked Numerical Example}
 \label{sec:example}
@@ -181,7 +181,7 @@ Take the main text's portfolio: $\text{PD}=3\%$, $\text{LGD}=60\%$, an asset cor
 \begin{equation*}
 \text{WCDR}(0.99) = N\!\left(\frac{-1.8808 + 0.4472 \times 2.3263}{0.8944}\right) = N\!\left(\frac{-0.8404}{0.8944}\right) = N(-0.9396) = 17.37\%,
 \end{equation*}
-against an expected default rate of $3\%$: correlation multiplies the one-in-a-hundred outcome by nearly six. Substituting into \eqref{eq:capital} with $100$ loans of \$1,000 each gives capital of $0.60\times(0.1737-0.03)\times\$100{,}000 \approx \$8{,}622$.
+against an expected default rate of $3\%$: correlation multiplies the one-in-a-hundred outcome by nearly six. Substituting into \eqref{eq:capital} for $100$ loans of \$1,000 each, treated as granular enough for the limit of Theorem~\ref{thm:vasicek} to apply, gives capital of $0.60\times(0.1737-0.03)\times\$100{,}000 \approx \$8{,}622$.
 
 Table~\ref{tab:rho} shows how sharply the tail responds to $\rho$ while, by Proposition~\ref{prop:mean}, the mean does not move at all.
 
@@ -203,7 +203,7 @@ Applying the main text's stressed $\text{PD}=8\%$ at the same $\rho=0.20$ gives 
 \begin{equation*}
 \text{WCDR}(0.99) = N\!\left(\frac{-1.4051 + 1.0404}{0.8944}\right) = N(-0.4077) = 34.17\%,
 \end{equation*}
-which is the compounding the main text emphasizes: stressing $\text{PD}$ alone, or introducing correlation alone, each captures only part of the joint effect.
+which is the compounding the main text emphasizes: stressing $\text{PD}$ alone, or introducing correlation alone, each captures only part of the joint effect. With the $60\%$ LGD, \eqref{eq:capital} gives capital of $0.60\times(0.3417-0.08)\times\$100{,}000 \approx \$15{,}704$, and with the main text's stressed $70\%$ LGD, $0.70\times(0.3417-0.08)\times\$100{,}000 \approx \$18{,}321$.
 
 \begin{remark}[A useful check]
 \label{rem:check}
@@ -215,7 +215,7 @@ Substituting $x = 17.37\%$ back into \eqref{eq:cdf} with $\text{PD}=3\%$, $\rho=
 
 Three assumptions carry the derivation, and each fails in a recognizable way.
 
-\paragraph{Infinite granularity.} Theorem~\ref{thm:vasicek} is a limit theorem; it replaces the realized default rate by its conditional mean, which is exact only as $n\to\infty$ with exposures of vanishing relative size. A real book has finitely many loans, some of them large, and the residual idiosyncratic variation the limit discards is genuine risk. The standard repair is a \emph{granularity adjustment}, an additive correction to the quantile of order $1/n$ computed from the exposure concentration, which is why supervisors monitor concentration separately rather than trusting \eqref{eq:capital} alone on a lumpy portfolio.
+\paragraph{Infinite granularity.} Theorem~\ref{thm:vasicek} is a limit theorem; it replaces the realized default rate by its conditional mean, which is exact only as $n\to\infty$ with exposures of vanishing relative size. A real book has finitely many loans, some of them large, and the residual idiosyncratic variation the limit discards is genuine risk. The standard repair is a \emph{granularity adjustment}, an additive correction to the quantile of order $1/n$ computed from the exposure concentration, which is why supervisors monitor concentration separately rather than trusting \eqref{eq:capital} alone on a lumpy portfolio. A granularity adjustment proposed for Basel II was dropped from the final rules, so the regulatory formula contains none; concentration is handled instead by large-exposure limits and supervisory review.
 
 \paragraph{A single factor.} All dependence is routed through one scalar $Z$. A portfolio spanning several industries or countries is exposed to several imperfectly correlated systematic factors, and forcing them into one either overstates diversification, if $\rho$ is calibrated to an average, or understates it. Multi-factor extensions replace $\sqrt{\rho}Z$ with $\sum_k \beta_{ik} Z_k$; they lose the closed form of Theorem~\ref{thm:vasicek} and are evaluated by simulation, which is the trade the regulatory formula declines to make.
 
@@ -226,7 +226,7 @@ Two further practical caveats deserve mention. The model treats $\text{LGD}$ as 
 \section{Summary}
 \label{sec:summary}
 
-Writing each borrower's asset value as a common factor plus an idiosyncratic shock (Assumption~\ref{ass:model}) makes defaults conditionally independent given the factor, with conditional default probability $p(Z)$ (Lemma~\ref{lem:conditional}). The law of large numbers then drives the default rate of an infinitely granular portfolio to $p(Z)$ exactly, and because $p$ is strictly monotone its distribution inverts in closed form, giving the Vasicek loss distribution (Theorem~\ref{thm:vasicek}) and the worst-case default rate \eqref{eq:wcdr} (Corollary~\ref{cor:wcdr}). The resulting distribution has mean exactly $\text{PD}$ regardless of $\rho$ while being increasingly right-skewed in $\rho$ (Proposition~\ref{prop:mean}), which is why correlation is invisible in expected loss and decisive in the tail. Capital against the difference between the tail quantile and the mean (Proposition~\ref{prop:capital}) is the Basel internal-ratings-based charge, and its portfolio-invariance is a direct consequence of the granularity limit. The model's three load-bearing assumptions, infinite granularity, a single factor, and Gaussian dependence, fail respectively through name concentration, multi-region portfolios, and the absence of tail dependence, the last of which is the mechanism behind the credit crisis episode the main text's case vignette recounts.
+Writing each borrower's asset value as a common factor plus an idiosyncratic shock (Assumption~\ref{ass:model}) makes defaults conditionally independent given the factor, with conditional default probability $p(Z)$ (Lemma~\ref{lem:conditional}). The law of large numbers then drives the default rate of an infinitely granular portfolio to $p(Z)$ exactly, and because $p$ is strictly monotone its distribution inverts in closed form, giving the Vasicek loss distribution (Theorem~\ref{thm:vasicek}) and the worst-case default rate \eqref{eq:wcdr} (Corollary~\ref{cor:wcdr}). The resulting distribution has mean exactly $\text{PD}$ regardless of $\rho$ while being increasingly right-skewed in $\rho$ (Proposition~\ref{prop:mean}), which is why correlation is invisible in expected loss and decisive in the tail. Capital against the difference between the tail quantile and the mean (Proposition~\ref{prop:capital}) is the Basel internal-ratings-based charge, and its portfolio-invariance is a direct consequence of the granularity limit. The three assumptions the model rests on, infinite granularity, a single factor, and Gaussian dependence, fail respectively through single-borrower concentration, multi-region portfolios, and the absence of tail dependence, the last of which is the mechanism behind the credit crisis episode the main text's case vignette recounts.
 
 \section*{References}
 

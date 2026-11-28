@@ -20,7 +20,16 @@
 \usepackage{graphicx}
 \graphicspath{{chapters/}}
 \usepackage{array}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Paragraph columns (L) are ragged right with balanced lines: the white space
+% at the right edge is a finite stretch and the last line gets no extra fill,
+% so TeX evens out a wrapped cell's lines instead of leaving one or two words
+% on a line of their own. Interword spaces keep their natural width, so the
+% slack goes only to the right edge. (2026-11-24)
+\newcommand{\bookbalancedcell}{\setlength{\rightskip}{0pt plus \linewidth}%
+  \setlength{\parfillskip}{0pt}%
+  \setlength{\spaceskip}{\fontdimen2\font minus \fontdimen4\font}%
+  \hbadness=10000 }
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\bookbalancedcell}p{#1}}
 \usepackage{url}
 \usepackage{eurosym}
 \usepackage{floatrow}
@@ -540,8 +549,8 @@ principles, and every subsequent chapter builds forward from there, so a reader 
 
 \section*{How This Book Is Organized}
 
-The twenty-one chapters are ordered by dependency, not by alphabetical convenience or topical grouping. Chapter~\chnum{python} teaches 
-the Python tools, NumPy, pandas, scikit-learn, matplotlib, that nearly every later chapter's worked examples rely on. 
+The twenty-one chapters are ordered by dependency, not by alphabetical convenience or topical grouping. Chapter~\chnum{python} teaches
+the Python tools (NumPy, pandas, scikit-learn, matplotlib) that nearly every later chapter's worked examples rely on.
 Chapter~\chnum{markets}'s markets and institutions precede Chapter~\chnum{statements}'s financial statements, and Chapter~\chnum{statements}'s statements feed directly 
 into Chapter~\chnum{valuation}'s valuation and asset-pricing models, which in turn recur throughout the risk, portfolio, and credit 
 chapters that follow. The four risk chapters themselves run as a deliberate sequence: market risk (Chapter~\chnum{marketrisk}) models 
@@ -558,7 +567,16 @@ Chapter~\chnum{abm} then turns to a third modeling paradigm, agent-based models 
 same statistical and portfolio machinery together with Chapter~\chnum{rl}'s own sequential-decision framing, immediately before 
 Chapter~\chnum{capstone}'s capstone puts every method in the book to work on one real dataset. This ordering was arrived at, in part, 
 by actually running the companion notebooks end to end and discovering where an earlier draft asked a chapter to use a
-tool it had not yet been taught. The diagram below draws that structure.
+tool it had not yet been taught. The diagram below draws that structure. Its solid arrows are prerequisites. Its three
+dashed arrows mark reuse that skips the tiers in between rather than rebuilding: Chapter~\chnum{valuation}'s binomial tree
+returns in Chapter~\chnum{rl}, where Q-learning recovers its early-exercise decision; Chapter~\chnum{ml}'s classifiers,
+calibration checks, and evaluation metrics are the tools Chapter~\chnum{capstone}'s capstone applies to real data; and
+Chapter~\chnum{algotrading}'s Almgren--Chriss execution model returns in Chapter~\chnum{rl}. Other reuse runs along the solid
+arrows: Chapter~\chnum{valuation}'s option pricing returns in Chapters~\chnum{marketrisk} and~\chnum{creditrisk} and its
+capital asset pricing model in Chapter~\chnum{portfolio}, while Chapter~\chnum{ml}'s models are reused, not retaught, in
+Chapter~\chnum{creditrisk} and Chapters~\chnum{fraud} through~\chnum{xai}. Chapter~\chnum{python} underpins every companion
+notebook in the book and Chapter~\chnum{capstone} draws on all of it, so neither is drawn with an arrow to each dependent
+chapter. An instructor short of sessions can cut most safely within a group rather than across the spine.
 
 One convention holds throughout and is stated here rather than repeated in every chapter: every numerical claim in this
 book was computed in Python before it was written into the text, never derived by hand and checked afterward, and each
@@ -656,24 +674,17 @@ it, should reach for the notebook rather than re-deriving the arithmetic.
 % positionally.
 \begin{minipage}{\bookcapwidth}
 \small \textbf{How the chapters depend on one another.} Solid arrows are
-prerequisites. The three dashed arrows mark the places where a later group
-reuses an earlier one's machinery rather than rebuilding it: Chapter~\chnum{valuation}'s option
-pricing returns in Chapters~\chnum{marketrisk}, \chnum{creditrisk}, \chnum{portfolio}, and \chnum{rl}; Chapter~\chnum{ml}'s models are reused by
-Chapter~\chnum{creditrisk} and Chapters~\chnum{fraud} through~\chnum{xai} rather than retaught; and Chapter~\chnum{algotrading}'s
-execution model returns in Chapter~\chnum{rl}. Chapter~\chnum{python} underpins every companion
-notebook in the book and Chapter~\chnum{capstone} draws on all of it, so neither is drawn with
-an arrow to each dependent chapter. An instructor short of sessions can cut most
-safely within a group rather than across the spine.
+prerequisites; dashed arrows mark reuse that skips the tiers in between.
 \end{minipage}
 \end{figure}
 
 Beneath this chapter-by-chapter dependency, the book falls into three broader parts, marked as such in the Contents. Part I, Foundations (Chapters~\chnum{intro} through~\chnum{timeseries}), is preparation: the finance vocabulary, institutions, financial statements, and valuation machinery a reader needs before any model can be usefully applied, together with the Python and machine learning fundamentals every later chapter draws on. Part II, Applications (Chapters~\chnum{marketrisk} through~\chnum{altdata}), covers the applications a working quantitative finance professional encounters most often: market, credit, operational, and insurance risk, portfolio construction, algorithmic and high-frequency trading, fraud detection, and the natural language processing and alternative-data methods reshaping how firms extract signal from unstructured sources. Part III, Advanced Topics (Chapters~\chnum{xai} through~\chnum{capstone}), turns to more advanced and specialized territory: explainability, fairness, and regulation; reinforcement learning; agent-based models of markets and financial networks; and a closing capstone that applies the entire toolkit to one real, publicly available dataset end to end. A reader pressed for time could stop after Part II and still have a working, practitioner-level command of AI in finance; Part III is where the book pushes into territory still actively being worked out in research and in practice.
 
-Every chapter follows the same shape: an introduction, several sections of exposition built around at least one fully worked numerical example a reader can check by hand, a discussion of the practical challenges and limitations specific to that chapter's topic, and a closing sequence of Key Takeaways, Suggested Exercises, and Further Reading pointing to the standard textbooks and original papers behind the chapter's material. Most chapters' Suggested Exercises close with a challenge question that asks the reader to redo one of the chapter's own methods on a real, freely obtainable dataset, from sources such as the UCI Machine Learning Repository, Kaggle, SEC EDGAR and the SEC's enforcement releases, or the Consumer Financial Protection Bureau's HMDA and consumer-complaint databases, or, in the handful of cases where no clean real dataset exists (a limit order book fast enough to show latency arbitrage, say), on data generated by a documented simulation instead; the point of each is to show what a real-world version of the chapter's toy example actually looks like, messy edges included.
+Every chapter follows the same shape: an introduction, several sections of exposition built around at least one fully worked numerical example a reader can check by hand, a discussion of the practical challenges and limitations specific to that chapter's topic, and a closing sequence of Key Takeaways, Suggested Exercises, and Further Reading pointing to the standard textbooks and original papers behind the chapter's material. Most chapters' Suggested Exercises close with a challenge question that asks the reader to redo one of the chapter's own methods on a real, freely obtainable dataset, from sources such as the UCI Machine Learning Repository, Kaggle, the EDGAR filings and enforcement releases of the Securities and Exchange Commission (SEC), or the Consumer Financial Protection Bureau's Home Mortgage Disclosure Act and consumer-complaint databases, or, in Chapter~\chnum{hft}, where no clean real dataset exists (a limit order book fast enough to show latency arbitrage), on data generated by a documented simulation instead; the point of each is to show what a real-world version of the chapter's toy example actually looks like, messy edges included.
 
-Each chapter is sized for a single 90-minute class session, though the chapters are not all the same length. Chapters~\chnum{marketrisk}, \chnum{creditrisk}, \chnum{portfolio}, \chnum{fraud}, \chnum{nlp}, and \chnum{rl} carry noticeably more worked material than the rest, each running roughly a fifth longer than a typical chapter, Chapter~\chnum{nlp} most of all, its generative-AI coverage being deliberately deeper than that of any other single topic here. An instructor who works through every worked example in those six should plan two sessions for each, or else select among their later sections. Chapter~\chnum{oprisk} is the deliberate opposite, shorter than the rest by design, and Chapter~\chnum{insurance} is also on the short side; both leave room within a single session for exercises, discussion, or an early start on the chapter that follows. The book is designed as the backbone of a one-semester course meeting twice a week: at roughly one chapter per session, the twenty-one chapters fit into such a semester with room left over for review, examinations, and project presentations. Giving all six longer chapters a second session, about twenty-seven sessions in all, would use up most of that room, so most instructors will double only the two or three that matter most to their course. An instructor pressed for sessions can also be selective, most naturally among the more specialized chapters (\chnum{oprisk}, \chnum{insurance}, \chnum{hft}, \chnum{fraud}, \chnum{altdata}, \chnum{rl}, and~\chnum{abm}), without breaking the dependency chain described above. A course meeting once a week can work from a core of about fourteen chapters, Chapters~\chnum{intro} through~\chnum{creditrisk}, then \chnum{portfolio}, \chnum{algotrading}, \chnum{nlp}, \chnum{xai}, and \chnum{capstone}, with the rest assigned as independent reading or term-project material. And the book serves a reader working through it independently at their own pace exactly as well. Three appendices follow the twenty-one chapters: a catalog of real financial datasets and APIs for readers who want to extend the book's examples with real data of their own, a glossary of finance and trading terms for readers who hit an unfamiliar term before the chapter that formally introduces it, and a career map connecting the industry's actual quantitative roles to the chapters that prepare for each, for the reader this book was written for in the first place.
+Each chapter is sized for a single 90-minute class session, though the chapters are not all the same length. Chapters~\chnum{ml}, \chnum{marketrisk}, \chnum{creditrisk}, and \chnum{nlp} carry noticeably more worked material than the rest, each running roughly a quarter longer than a typical chapter; Chapter~\chnum{nlp}'s length comes from its generative-AI coverage, which is deliberately deeper than that of any other single topic here. An instructor who works through every worked example in those four should plan two sessions for each, or else select among their later sections. Chapter~\chnum{oprisk} is the deliberate opposite, shorter than the rest by design, and Chapter~\chnum{insurance} is also on the short side; both leave room within a single session for exercises, discussion, or an early start on the chapter that follows. The book is designed as the backbone of a one-semester course meeting twice a week: at roughly one chapter per session, the twenty-one chapters fit into such a semester with room left over for review, examinations, and project presentations. Giving all four longer chapters a second session, about twenty-five sessions in all, would use up much of that room, so many instructors will double only the two or three that matter most to their course. An instructor pressed for sessions can also be selective, most naturally among the more specialized chapters (\chnum{oprisk}, \chnum{insurance}, \chnum{hft}, \chnum{fraud}, \chnum{altdata}, \chnum{rl}, and~\chnum{abm}), without breaking the dependency chain described above. A course meeting once a week can work from a core of about fourteen chapters, Chapters~\chnum{intro} through~\chnum{creditrisk}, then \chnum{portfolio}, \chnum{algotrading}, \chnum{nlp}, \chnum{xai}, and \chnum{capstone}, with the rest assigned as independent reading or term-project material. And the book serves a reader working through it independently at their own pace exactly as well. Three appendices follow the twenty-one chapters: a catalog of real financial datasets and the application programming interfaces that serve them for readers who want to extend the book's examples with real data of their own, a glossary of finance and trading terms for readers who hit an unfamiliar term before the chapter that formally introduces it, and a career map connecting the industry's actual quantitative roles to the chapters that prepare for each, for the reader this book was written for in the first place.
 
-Real, named case studies are woven throughout rather than confined to a single chapter: the insurer insolvencies after Hurricane Andrew in 1992 that created the catastrophe-modeling industry, the 1998 collapse of Long-Term Capital Management, the 2008 financial crisis and the Gaussian copula's role in mispricing CDO risk, the 2008 Soci\'et\'e G\'en\'erale rogue-trading loss, the 2010 Flash Crash, the 2012 Knight Capital trading malfunction, the 2012 JPMorgan ``London Whale'' loss, the Danske Bank Estonia money-laundering scandal, the 2019 Apple Card gender-bias controversy, and the SEC's 2022 settlement with Schwab over undisclosed robo-advisor cash allocations, among others. These are real events with real consequences, included because the lesson a formula teaches in the abstract is rarely the lesson a genuine failure teaches in practice. Chapter~\chnum{capstone}'s capstone case study goes further still, working a real, publicly available consumer-credit dataset end to end, undocumented category codes, class imbalance, model comparison, calibration, explainability, and fairness auditing included, using nothing invented for the occasion.
+Real, named case studies are woven throughout rather than confined to a single chapter: the insurer insolvencies after Hurricane Andrew in 1992, out of which the modern catastrophe-modeling industry grew, the 1998 collapse of Long-Term Capital Management, the 2008 financial crisis and the Gaussian copula's role in mispricing collateralized debt obligations, the 2008 Soci\'et\'e G\'en\'erale rogue-trading loss, the 2010 Flash Crash, the 2012 Knight Capital trading malfunction, the 2012 JPMorgan ``London Whale'' loss, the Danske Bank Estonia money-laundering scandal, the 2019 Apple Card gender-bias controversy, and the SEC's 2022 settlement with Schwab over misleading disclosures about its robo-advisor's cash allocations, among others. These are real events with real consequences, included because the lesson a formula teaches in the abstract is rarely the lesson a genuine failure teaches in practice. Chapter~\chnum{capstone}'s capstone case study goes further still, working a real, publicly available consumer-credit dataset end to end, undocumented category codes, class imbalance, model comparison, calibration, explainability, and fairness auditing included, using nothing invented for the occasion.
 
 \section*{What Makes This Book Different}
 
@@ -681,7 +692,7 @@ Five features shape this book more than any other, and a reader deciding whether
 
 \section*{What This Book Does Not Cover}
 
-A book this broad still has to stop somewhere, and a few neighboring subjects are deliberately left to other texts. Trading strategies for cryptocurrencies and digital assets are not covered; the market-microstructure and trading chapters apply to any electronic market, and on-chain data appears in Chapter~\chnum{altdata} as one alternative-data source among many, but crypto-specific venues, instruments, and strategies are left to specialist sources. Stochastic calculus and derivatives theory beyond the binomial model and Black-Scholes-Merton are not developed here; a reader who needs Itô calculus, exotic options, or term-structure models should turn to a standard derivatives text such as Hull's \emph{Options, Futures, and Other Derivatives} and, beyond it, a text on stochastic calculus for finance. Quantum computing and its prospective financial applications are not discussed. Corporate finance, including capital structure, mergers and acquisitions, and deal valuation, appears only as far as Chapters~\chnum{statements} and~\chnum{valuation} need it; a corporate finance text such as Brealey, Myers, Allen, and Edmans covers it properly. And accounting standards are introduced only to the depth needed to read financial statements and the expected-credit-loss rules; a reader who needs IFRS or US GAAP in detail should consult an intermediate accounting text or the standards themselves.
+A book this broad still has to stop somewhere, and a few neighboring subjects are deliberately left to other texts. Trading strategies for cryptocurrencies and digital assets are not covered; the market-microstructure and trading chapters apply to any electronic market, and on-chain data appears in Chapter~\chnum{altdata} as one alternative-data source among many, but crypto-specific venues, instruments, and strategies are left to specialist sources. Stochastic calculus and derivatives theory beyond the binomial model and the Black--Scholes--Merton model are not developed here; a reader who needs Itô calculus, exotic options, or term-structure models should turn to a standard derivatives text such as Hull's \emph{Options, Futures, and Other Derivatives} and, beyond it, a text on stochastic calculus for finance. Quantum computing and its prospective financial applications are not discussed. Corporate finance, including capital structure, mergers and acquisitions, and deal valuation, appears only as far as Chapters~\chnum{statements} and~\chnum{valuation} need it; a corporate finance text such as Brealey, Myers, Allen, and Edmans covers it properly. And accounting standards are introduced only to the depth needed to read financial statements and the expected-credit-loss rules; a reader who needs International Financial Reporting Standards or U.S. generally accepted accounting principles in detail should consult an intermediate accounting text or the standards themselves.
 
 \section*{The Companion Notebooks}
 
@@ -722,7 +733,7 @@ Wulin.Suo@Queensu.ca
 \chapter*{Notation}
 \markboth{NOTATION}{NOTATION}
 
-Symbols in this book follow each field's own conventions, which means a few letters carry different meanings in different chapters. The table below lists the recurring symbols and the principal uses a reader will encounter, with the chapters where each use appears; notation used only locally is defined where it appears. Typographic conventions, hats for estimates, time subscripts, units and annualization, are collected in Chapter~\chnum{intro}'s ``Notation and Conventions'' section.
+Symbols in this book follow each field's own conventions, which means a few letters carry different meanings in different chapters. The table below lists the recurring symbols and the principal uses a reader will encounter, with the chapters where each use appears; notation used only locally is defined where it appears. Typographic conventions (hats for estimates, time subscripts, units and annualization) are collected in Chapter~\chnum{intro}'s ``Notation and Conventions Used in This Book'' subsection.
 
 \begin{longtable}{@{}cL{11.2cm}@{}}
 \toprule
@@ -738,26 +749,26 @@ Symbol & Principal uses \\
 $r$, $r_f$ & An interest rate or an asset's return; the risk-free rate (Chapters~\chnum{markets}, \chnum{valuation}, \chnum{portfolio}) \\
 $\mu$ & Expected return or drift (Chapters~\chnum{valuation}, \chnum{marketrisk}, \chnum{portfolio}) \\
 $\sigma$, $\sigma_t^2$ & Volatility of returns (Chapters~\chnum{valuation}, \chnum{marketrisk}, \chnum{portfolio}); conditional variance in GARCH models (Chapter~\chnum{timeseries}) \\
-$\beta$ & Regression coefficient (Chapter~\chnum{ml}); CAPM market beta (Chapters~\chnum{valuation}, \chnum{portfolio}) \\
-$\alpha$ & Significance level (Chapter~\chnum{ml}); ARCH coefficient (Chapter~\chnum{timeseries}); return in excess of a benchmark (Chapters~\chnum{portfolio}, \chnum{algotrading}); learning rate (step size) of Q-learning (Chapter~\chnum{rl}) \\
-$\lambda$ & Kyle's lambda price impact (Chapters~\chnum{algotrading}, \chnum{hft}); Poisson intensity (Chapters~\chnum{oprisk}, \chnum{insurance}, \chnum{hft}); regularization strength (Chapter~\chnum{ml}) \\
+$\beta$ & Regression coefficient (Chapter~\chnum{ml}); CAPM market beta (Chapters~\chnum{valuation}, \chnum{portfolio}); GARCH coefficient (Chapters~\chnum{timeseries}, \chnum{marketrisk}); chartists' trend-following coefficient (Chapter~\chnum{abm}) \\
+$\alpha$ & Significance level (Chapter~\chnum{ml}); ARCH coefficient (Chapters~\chnum{timeseries}, \chnum{marketrisk}); confidence level of VaR and ES (Chapter~\chnum{marketrisk}); return in excess of a benchmark (Chapters~\chnum{portfolio}, \chnum{algotrading}); smoothing factor of an exponential moving average (Chapter~\chnum{algotrading}); learning rate (step size) of Q-learning (Chapter~\chnum{rl}) \\
+$\lambda$ & Kyle's lambda price impact (Chapters~\chnum{algotrading}, \chnum{hft}); price impact of excess demand (Chapter~\chnum{abm}); Poisson intensity (Chapters~\chnum{oprisk}, \chnum{insurance}, \chnum{hft}); regularization strength (Chapter~\chnum{ml}); covariance shrinkage intensity (Chapter~\chnum{portfolio}) \\
 $\rho$ & Correlation (Chapters~\chnum{python}, \chnum{marketrisk}, \chnum{portfolio}); a convex risk measure (Chapter~\chnum{rl}) \\
 $\Delta$, $\Gamma$ & Option delta and gamma (Chapters~\chnum{valuation}, \chnum{marketrisk}, \chnum{rl}); $\Delta X_t$, a first difference (Chapters~\chnum{intro}, \chnum{timeseries}) \\
-$q$ & Risk-neutral probability (Chapter~\chnum{valuation}) \\
-$N(\cdot)$, $\phi(\cdot)$ & Standard normal cumulative distribution function and density (Chapters~\chnum{valuation}, \chnum{marketrisk}); $\phi$ alone, the Almgren-Chriss risk-aversion parameter (Chapters~\chnum{algotrading}, \chnum{rl}) and an autoregressive coefficient (Chapter~\chnum{timeseries}) \\
+$q$ & Risk-neutral probability (Chapter~\chnum{valuation}); a market maker's inventory (Chapters~\chnum{algotrading}, \chnum{hft}) \\
+$N(\cdot)$, $\phi(\cdot)$ & Standard normal cumulative distribution function and density (Chapters~\chnum{valuation}, \chnum{marketrisk}); $\phi$ alone, the Almgren--Chriss risk-aversion parameter (Chapters~\chnum{algotrading}, \chnum{rl}) and an autoregressive coefficient (Chapter~\chnum{timeseries}) \\
 $Z$, $z$ & Standard normal variate or z-score (Chapters~\chnum{ml}, \chnum{marketrisk}, \chnum{fraud}); Altman Z-score (Chapter~\chnum{statements}); B{\"u}hlmann credibility weight (Chapter~\chnum{insurance}) \\
 $\varepsilon$ & Regression error term (Chapters~\chnum{ml}, \chnum{timeseries}); exploration rate in $\varepsilon$-greedy learning (Chapter~\chnum{rl}) \\
-$\pi$ & A decision policy (Chapter~\chnum{rl}); the share of informed traders in the Glosten-Milgrom model (Chapter~\chnum{hft}) \\
-$\gamma$ & Discount factor (Chapter~\chnum{rl}); permanent price impact in the Almgren-Chriss model (Chapter~\chnum{algotrading}); a market maker's risk aversion (Chapter~\chnum{hft}); unit-root coefficient of the Dickey-Fuller regression (Chapter~\chnum{timeseries}) \\
-$\eta$ & Learning rate (step size) of gradient descent (Chapters~\chnum{ml}, \chnum{altdata}); temporary price-impact coefficient in the Almgren-Chriss model (Chapters~\chnum{algotrading}, \chnum{rl}) \\
-$\theta$ & A model's parameters (Chapters~\chnum{ml}, \chnum{rl}); moving-average coefficient (Chapter~\chnum{timeseries}); intensity of choice (Chapter~\chnum{abm}) \\
-$\tau$ & Length of one trading interval (Chapters~\chnum{algotrading}, \chnum{rl}); average treatment effect (Chapter~\chnum{ml}); Black-Litterman prior scaling (Chapter~\chnum{portfolio}); softmax temperature (Chapter~\chnum{altdata}) \\
-$\delta$ & A market maker's quoted spread (Chapters~\chnum{algotrading}, \chnum{hft}); covariance shrinkage intensity (Chapter~\chnum{portfolio}) \\
-$\kappa$ & Almgren-Chriss urgency parameter (Chapter~\chnum{algotrading}); order-arrival decay in the Avellaneda-Stoikov model (Chapter~\chnum{hft}) \\
+$\pi$ & A decision policy (Chapter~\chnum{rl}); the share of informed traders in the Glosten--Milgrom model (Chapter~\chnum{hft}) \\
+$\gamma$ & Discount factor (Chapter~\chnum{rl}); a market maker's risk aversion in the Avellaneda--Stoikov model (Chapters~\chnum{algotrading}, \chnum{hft}) \\
+$\eta$ & Learning rate (step size) of gradient descent (Chapters~\chnum{ml}, \chnum{altdata}); temporary price-impact coefficient in the Almgren--Chriss model (Chapters~\chnum{algotrading}, \chnum{rl}); $\eta_t$, a return divided by its GARCH volatility in filtered historical simulation (Chapter~\chnum{marketrisk}) \\
+$\theta$ & A model's parameters (Chapters~\chnum{ml}, \chnum{rl}); moving-average coefficient (Chapter~\chnum{timeseries}); permanent price impact in the Almgren--Chriss model (Chapter~\chnum{algotrading}); intensity of choice (Chapter~\chnum{abm}) \\
+$\tau$ & Length of one trading interval (Chapters~\chnum{algotrading}, \chnum{rl}); average treatment effect (Chapter~\chnum{ml}); Black--Litterman prior scaling (Chapter~\chnum{portfolio}); softmax temperature (Chapter~\chnum{altdata}) \\
+$\delta$ & A market maker's quoted spread (Chapters~\chnum{algotrading}, \chnum{hft}); coefficient of the Dickey--Fuller regression (Chapter~\chnum{timeseries}); risk-aversion coefficient in the Black--Litterman model (Chapter~\chnum{portfolio}) \\
+$\kappa$ & Order-arrival decay in the Avellaneda--Stoikov model (Chapters~\chnum{algotrading}, \chnum{hft}) \\
 $\Sigma$ & Covariance matrix of asset returns (Chapters~\chnum{python}, \chnum{marketrisk}, \chnum{portfolio}) \\
 $w$, $w_i$ & Portfolio weights (Chapters~\chnum{python}, \chnum{marketrisk}, \chnum{portfolio}); weights of a linear model or neural network (Chapters~\chnum{ml}, \chnum{altdata}) \\
 $K$, $k$ & Option strike price (Chapters~\chnum{valuation}, \chnum{marketrisk}); number of neighbors in $k$-nearest neighbors (Chapters~\chnum{ml}, \chnum{creditrisk}); key matrix of attention (Chapters~\chnum{nlp}, \chnum{altdata}) \\
-$Q$ & Action-value function (Chapter~\chnum{rl}); query matrix of attention (Chapters~\chnum{nlp}, \chnum{altdata}); Ljung-Box statistic (Chapter~\chnum{timeseries}); size of a metaorder (Chapter~\chnum{algotrading}); Black-Litterman view returns (Chapter~\chnum{portfolio}) \\
+$Q$ & Action-value function (Chapter~\chnum{rl}); query matrix of attention (Chapters~\chnum{nlp}, \chnum{altdata}); Ljung--Box statistic (Chapter~\chnum{timeseries}); swap notional (Chapter~\chnum{creditrisk}); size of a metaorder (Chapter~\chnum{algotrading}); Black--Litterman view returns (Chapter~\chnum{portfolio}) \\
 $T$ & Option maturity or time horizon (Chapters~\chnum{valuation}, \chnum{marketrisk}, \chnum{algotrading}); number of observations (Chapter~\chnum{timeseries}) \\
 $\mathbb{E}[\cdot]$ & Expectation (written $\mathbb{E}$ throughout, never a plain $E$) \\
 PD, LGD, EAD & Probability of default, loss given default, exposure at default (Chapter~\chnum{creditrisk}) \\
@@ -779,7 +790,7 @@ The abbreviations below are those the text defines and uses more than in passing
 \abbrentry{ABM}{agent-based model}
 \abbrentry{ACF}{autocorrelation function}
 \abbrentry{ACH}{automated clearing house}
-\abbrentry{ADF}{augmented Dickey-Fuller (test)}
+\abbrentry{ADF}{augmented Dickey--Fuller (test)}
 \abbrentry{AFS}{available for sale}
 \abbrentry{AI}{artificial intelligence}
 \abbrentry{AIC}{Akaike information criterion}
@@ -793,7 +804,6 @@ The abbreviations below are those the text defines and uses more than in passing
 \abbrentry{ARCH}{autoregressive conditional heteroskedasticity}
 \abbrentry{ARIMA}{autoregressive integrated moving average}
 \abbrentry{ARMA}{autoregressive moving average}
-\abbrentry{ARR}{alternative reference rate}
 \abbrentry{AUC}{area under the curve}
 \abbrentry{BIC}{Bayesian information criterion}
 \abbrentry{BISG}{Bayesian Improved Surname Geocoding}
@@ -803,7 +813,6 @@ The abbreviations below are those the text defines and uses more than in passing
 \abbrentry{CBDC}{central bank digital currency}
 \abbrentry{CCAR}{Comprehensive Capital Analysis and Review}
 \abbrentry{CCF}{credit conversion factor}
-\abbrentry{CCP}{central counterparty}
 \abbrentry{CDD}{customer due diligence}
 \abbrentry{CDO}{collateralized debt obligation}
 \abbrentry{CDS}{credit default swap}
@@ -819,6 +828,7 @@ The abbreviations below are those the text defines and uses more than in passing
 \abbrentry{DDM}{dividend discount model}
 \abbrentry{DORA}{Digital Operational Resilience Act}
 \abbrentry{DQN}{deep Q-network}
+\abbrentry{DTI}{debt-to-income ratio}
 \abbrentry{EAD}{exposure at default}
 \abbrentry{EBIT}{earnings before interest and taxes}
 \abbrentry{EBITDA}{earnings before interest, taxes, depreciation, and amortization}
@@ -826,12 +836,13 @@ The abbreviations below are those the text defines and uses more than in passing
 \abbrentry{ECOA}{Equal Credit Opportunity Act}
 \abbrentry{EDD}{enhanced due diligence}
 \abbrentry{EE}{expected exposure}
+\abbrentry{EL}{expected loss}
 \abbrentry{EMA}{exponentially weighted moving average}
-\abbrentry{EMH}{efficient market hypothesis}
 \abbrentry{ERC}{equal risk contribution}
 \abbrentry{ES}{Expected Shortfall}
 \abbrentry{ESG}{environmental, social, and governance}
 \abbrentry{ETF}{exchange-traded fund}
+\abbrentry{EV}{enterprise value}
 \abbrentry{EVE}{economic value of equity}
 \abbrentry{EVPI}{expected value of perfect information}
 \abbrentry{FATF}{Financial Action Task Force}
@@ -852,12 +863,12 @@ The abbreviations below are those the text defines and uses more than in passing
 \abbrentry{GPD}{generalized Pareto distribution}
 \abbrentry{HCC}{hierarchical condition categories}
 \abbrentry{HFT}{high-frequency trading}
-\abbrentry{HHI}{Herfindahl-Hirschman Index}
+\abbrentry{HHI}{Herfindahl--Hirschman Index}
 \abbrentry{HMDA}{Home Mortgage Disclosure Act}
 \abbrentry{HRP}{hierarchical risk parity}
 \abbrentry{HTM}{held to maturity}
-\abbrentry{IBNR}{incurred but not reported}
 \abbrentry{IFRS}{International Financial Reporting Standards}
+\abbrentry{IMF}{International Monetary Fund}
 \abbrentry{IPO}{initial public offering}
 \abbrentry{IRB}{internal ratings-based (approach)}
 \abbrentry{IRRBB}{interest-rate risk in the banking book}
@@ -870,15 +881,17 @@ The abbreviations below are those the text defines and uses more than in passing
 \abbrentry{LGD}{loss given default}
 \abbrentry{LIME}{local interpretable model-agnostic explanations}
 \abbrentry{LLM}{large language model}
-\abbrentry{LoRA}{Low-Rank Adaptation}
+\abbrentry{LoRA}{low-rank adaptation}
 \abbrentry{LSTM}{long short-term memory}
 \abbrentry{LTCM}{Long-Term Capital Management}
 \abbrentry{LVaR}{liquidity-adjusted VaR}
+\abbrentry{MA}{moving average (model)}
 \abbrentry{MAE}{mean absolute error}
 \abbrentry{MAPE}{mean absolute percentage error}
 \abbrentry{MARL}{multi-agent reinforcement learning}
 \abbrentry{MAS}{Monetary Authority of Singapore}
 \abbrentry{MCP}{Model Context Protocol}
+\abbrentry{MDD}{maximum drawdown}
 \abbrentry{MDP}{Markov decision process}
 \abbrentry{MiCA}{Markets in Crypto-Assets Regulation}
 \abbrentry{MoE}{mixture of experts}
@@ -890,6 +903,7 @@ The abbreviations below are those the text defines and uses more than in passing
 \abbrentry{NOPAT}{net operating profit after tax}
 \abbrentry{NPV}{net present value}
 \abbrentry{NSFR}{Net Stable Funding Ratio}
+\abbrentry{OCC}{Office of the Comptroller of the Currency}
 \abbrentry{OFAC}{Office of Foreign Assets Control}
 \abbrentry{OFI}{order flow imbalance}
 \abbrentry{OLS}{ordinary least squares}
@@ -898,15 +912,14 @@ The abbreviations below are those the text defines and uses more than in passing
 \abbrentry{PACF}{partial autocorrelation function}
 \abbrentry{PCA}{principal component analysis}
 \abbrentry{PD}{probability of default}
-\abbrentry{PEP}{politically exposed person}
 \abbrentry{PFE}{potential future exposure}
-\abbrentry{PIN}{Probability of Informed Trading}
+\abbrentry{PIN}{probability of informed trading}
 \abbrentry{POF}{proportion of failures (test)}
-\abbrentry{POT}{peaks over threshold}
 \abbrentry{PPO}{Proximal Policy Optimization}
 \abbrentry{PSI}{population stability index}
 \abbrentry{PV}{present value}
 \abbrentry{RAG}{retrieval-augmented generation}
+\abbrentry{ReLU}{rectified linear unit}
 \abbrentry{RLHF}{reinforcement learning from human feedback}
 \abbrentry{RMSE}{root mean squared error}
 \abbrentry{RNN}{recurrent neural network}
@@ -916,24 +929,25 @@ The abbreviations below are those the text defines and uses more than in passing
 \abbrentry{ROIC}{return on invested capital}
 \abbrentry{RSI}{Relative Strength Index}
 \abbrentry{RTGS}{real-time gross settlement}
-\abbrentry{RWA}{risk-weighted assets}
 \abbrentry{SA-CCR}{standardized approach for counterparty credit risk}
 \abbrentry{SAR}{Suspicious Activity Report}
+\abbrentry{SE}{standard error}
 \abbrentry{SEC}{Securities and Exchange Commission}
 \abbrentry{SHAP}{Shapley additive explanations}
 \abbrentry{SIP}{Securities Information Processor}
 \abbrentry{SMOTE}{synthetic minority oversampling technique}
 \abbrentry{SOFR}{Secured Overnight Financing Rate}
+\abbrentry{SR}{Sharpe ratio}
 \abbrentry{SVM}{support vector machine}
 \abbrentry{SWES}{system-wide exploratory scenario}
 \abbrentry{TCA}{transaction cost analysis}
-\abbrentry{TF-IDF}{term frequency-inverse document frequency}
+\abbrentry{TF-IDF}{term frequency--inverse document frequency}
 \abbrentry{TWAP}{time-weighted average price}
 \abbrentry{UCB}{upper confidence bound}
 \abbrentry{VAR}{vector autoregression}
 \abbrentry{VaR}{Value at Risk}
 \abbrentry{ViT}{Vision Transformer}
-\abbrentry{VIX}{CBOE Volatility Index}
+\abbrentry{VIX}{Cboe Volatility Index}
 \abbrentry{VWAP}{volume-weighted average price}
 \abbrentry{WACC}{weighted average cost of capital}
 \abbrentry{WCDR}{worst-case default rate}

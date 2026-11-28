@@ -4,9 +4,8 @@
 Run:  python "technical notes/reproduce/sharpe_ratio_sampling.py"   (from any directory)
 
 Closed-form quantities are compared at the note's printed precision. The note
-also reports Monte Carlo results; those cannot be matched digit for digit, so
-each is compared with an exact value or a seeded simulation here, within four
-combined Monte Carlo standard errors (labelled "MC"). Runtime: about a minute.
+also reports Monte Carlo results; these come from the seeded simulations below
+(labelled "MC") and are compared at the note's printed precision. Runtime: about a minute.
 Exit status is 1 if any check fails.
 """
 import math
@@ -99,23 +98,19 @@ check("approximate annualized SE 1/sqrt(5)", sY, 0.4472, dp=4)
 check("t_{1259, 0.95}", stats.t.ppf(0.95, T - 1), 1.6461, dp=4)
 check("normal 0.95 quantile", z95, 1.6449, dp=4)
 
-# --- Monte Carlo after Proposition (non-normal returns), 200,000 reps in the note ---
-se_note_sd = 0.4472 / math.sqrt(2 * 200_000)
-check("MC: SD of annualized SR, normal returns (exact t-based value)", se_exact, 0.4474,
-      tol=4 * se_note_sd)
-sd_t, _, M = sim_sd_mean(lambda sh: rng.standard_t(4, size=sh), 40_000)
-check("MC: SD of annualized SR, Student-t(4) returns (seeded sim)", sd_t, 0.4470,
-      tol=4 * math.hypot(se_note_sd, sd_t / math.sqrt(2 * M)))
+# --- After Proposition (non-normal returns): exact normal value and seeded sims ---
+check("exact SD of annualized SR, normal returns", se_exact, 0.4476, dp=4)
+sd_t, mean_t, M = sim_sd_mean(lambda sh: rng.standard_t(4, size=sh), 40_000)
+check("MC (40,000 reps): SD, Student's t(4) returns", sd_t, 0.446, dp=3)
+check("MC standard error of that SD", sd_t / math.sqrt(2 * M), 0.002, dp=3)
 sd_e, mean_e, M = sim_sd_mean(lambda sh: rng.exponential(1.0, size=sh) - 1.0, 40_000)
-check("MC: SD of annualized SR, shifted-exponential returns (seeded sim)", sd_e, 0.4496,
-      tol=4 * math.hypot(se_note_sd, sd_e / math.sqrt(2 * M)))
-se_note_mean = 0.4472 / math.sqrt(200_000)
-check("MC: mean annualized SR, exponential returns (seeded sim)", mean_e, -0.012,
-      tol=4 * math.hypot(se_note_mean, sd_e / math.sqrt(M)))
+check("MC (40,000 reps): SD, shifted-exponential returns", sd_e, 0.448, dp=3)
+check("MC standard error of that SD", sd_e / math.sqrt(2 * M), 0.002, dp=3)
+check("MC: mean annualized SR, exponential returns", mean_e, -0.012, dp=3)
+check("MC standard error of that mean", sd_e / math.sqrt(M), 0.002, dp=3)
 bias = -2.0 / (2 * T) * math.sqrt(k)               # -skew/(2T), annualized, 2nd order
-check("MC: mean annualized SR, exponential returns (2nd-order bias -g3/2T)", bias, -0.012,
-      tol=4 * se_note_mean)
-check("'theoretical 0.4472 in all three cases'", sY, 0.4472, dp=4)
+check("second-order bias -g3/(2T), annualized", bias, -0.013, dp=3)
+check("approximation 1/sqrt(5)", sY, 0.4472, dp=4)
 check("standard error 'of 0.45'", sY, 0.45, dp=2)
 
 # --- Section: why the sampling frequency cancels ---
@@ -148,20 +143,14 @@ for N, (qa, qb, qc) in tab.items():
 check("honest/naive hurdle for N=100 ('almost exactly twice')",
       z_hurdle(100) / z95, 2.0, rel=0.01)
 
-# Monte Carlo confirmation (note: 10,000 searches). Annualized SR of an i.i.d.
-# normal zero-edge series is exactly sqrt(k/T) t_{T-1}, so draw that directly.
-S = 100_000
-mx = (stats.t.rvs(T - 1, size=(S, 100), random_state=rng) * math.sqrt(k / T)).max(axis=1)
-sd_mx = mx.std(ddof=1)
-check("MC: mean best in-sample SR over 100 strategies (seeded sim)", mx.mean(), 1.124,
-      tol=4 * sd_mx * math.hypot(1 / math.sqrt(10_000), 1 / math.sqrt(S)))
+# Exact check: annualized SR of an i.i.d. normal zero-edge series is exactly sqrt(k/T) t_{T-1}
+f_max = lambda x: x * 100 * stats.t.pdf(x, T - 1) * stats.t.cdf(x, T - 1) ** 99
+check("exact expected best of 100 (t-based)", quad(f_max, -15, 15, limit=400)[0] * math.sqrt(k / T), 1.123, dp=3)
 h100 = z_hurdle(100) * sY
 p_exact = 1 - stats.t.cdf(h100 * math.sqrt(T / k), T - 1) ** 100
-check("MC: P(best > 1.468) (exact t-based value)", p_exact, 0.0495,
-      tol=4 * math.sqrt(p_exact * (1 - p_exact) / 10_000))
+check("exact P(best > 1.468), percent", 100 * p_exact, 5.13, dp=2)
 p_naive = 1 - stats.t.cdf(naive * math.sqrt(T / k), T - 1) ** 100
-check("MC: P(best > naive 0.736) (exact t-based value; prints as 99.4%)", p_naive, 0.993,
-      tol=4 * math.sqrt(p_naive * (1 - p_naive) / 10_000))
+check("exact P(best > naive 0.736), percent", 100 * p_naive, 99.4, dp=1)
 
 # How much data a real edge needs
 check("Y for 50% power, single test", (z95 / 0.5) ** 2, 10.8, dp=1)
@@ -177,7 +166,7 @@ check("Table power: single test, 50% power", (z95 / 0.5) ** 2, 10.8, dp=1)
 check("Table power: best of 100, 50% power", (z_hurdle(100) / 0.5) ** 2, 43.1, dp=1)
 
 # --- Discussion: serial correlation (eq. ar1) ---
-for phi, q_formula, q_mc in [(0.1, 0.494, 0.494), (0.2, 0.548, 0.551)]:
+for phi, q_formula, q_mc, q_se in [(0.1, 0.494, 0.495, 0.002), (0.2, 0.548, 0.547, 0.003)]:
     f = sY * math.sqrt((1 + phi) / (1 - phi))
     check(f"AR(1) formula SE at phi={phi}", f, q_formula, dp=3)
     burn, M = 200, 20_000
@@ -188,29 +177,27 @@ for phi, q_formula, q_mc in [(0.1, 0.494, 0.494), (0.2, 0.548, 0.551)]:
         vals.append(annual_sr(x))
     v = np.concatenate(vals)
     se_m = v.std(ddof=1) / math.sqrt(2 * len(v))
-    check(f"MC: simulated SE at phi={phi} (seeded sim, 20,000 reps)", v.std(ddof=1), q_mc,
-          tol=4 * math.sqrt(2) * se_m)
+    check(f"MC: simulated SE at phi={phi} (20,000 reps)", v.std(ddof=1), q_mc, dp=3)
+    check(f"MC standard error at phi={phi}", se_m, q_se, dp=3)
 check("naive SE (3 dp)", sY, 0.447, dp=3)
 check("SE inflation at phi=0.2, percent (formula sqrt(1.5)-1)",
       100 * (math.sqrt(1.5) - 1), 22, dp=0)
 check("Summary: SE inflation at phi=0.2, percent (restated)",
       100 * (math.sqrt(1.5) - 1), 22, dp=0)
-check("Summary: best-of-100 clears the naive hurdle, percent (exact; note quotes MC)",
-      100 * p_naive, 99.3, tol=400 * math.sqrt(p_naive * (1 - p_naive) / 10_000))
+check("Summary: best-of-100 clears the naive hurdle, percent (exact)", 100 * p_naive, 99.4, dp=1)
 check("Summary: expected best SR of a 100-configuration search", aN[100] * sY, 1.121, dp=3)
 
-# --- Discussion: correlated trials (figures quoted from the main text's simulation) ---
+# --- Discussion: correlated trials (one-factor representation, exact) ---
 rho = 0.5
-var_max = quad(lambda x: x**2 * 100 * stats.norm.pdf(x) * stats.norm.cdf(x) ** 99, -12, 12)[0] - aN[100] ** 2
 closed = math.sqrt(1 - rho) * aN[100] * sY     # exact E[max] of equicorrelated normals
-sd_corr = sY * math.sqrt(rho + (1 - rho) * var_max)
-check("MC: expected best SR at pairwise correlation 0.5 (closed form "
-      "sqrt(1-rho) a_100 sigma_Y; main text used 2,000 reps)", closed, 0.80,
-      tol=4 * sd_corr / math.sqrt(2000))
+check("expected best SR at pairwise correlation 0.5", closed, 0.793, dp=3)
+n_eff = min(range(2, 101), key=lambda n: abs(a_N(n) * sY - closed))
+claim("0.793 corresponds to about sixteen independent trials", n_eff == 16, f"N_eff={n_eff}")
+from scipy.optimize import brentq
+def p_le(c):
+    return quad(lambda z0: stats.norm.pdf(z0) * stats.norm.cdf((c - math.sqrt(rho) * z0) / math.sqrt(1 - rho)) ** 100,
+                -10, 10, limit=200)[0]
+check("5% hurdle, best of 100 at correlation 0.5", brentq(lambda c: p_le(c) - 0.95, 0.5, 5) * sY, 1.363, dp=3)
 check("expected best SR, independent trials (restated)", aN[100] * sY, 1.121, dp=3)
-n_eff = min(range(2, 101), key=lambda n: abs(a_N(n) * sY - 0.80))
-claim("best SR of 0.80 corresponds to 'roughly eighteen' independent trials",
-      17 <= n_eff <= 19, f"N_eff={n_eff} (at the closed-form {closed:.3f}: "
-      f"{min(range(2, 101), key=lambda n: abs(a_N(n) * sY - closed))})")
 
 finish("sharpe_ratio_sampling")

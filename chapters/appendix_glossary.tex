@@ -6,7 +6,6 @@
 \usepackage{amssymb}
 \usepackage{booktabs}
 \usepackage{array}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{url}
 \usepackage{draftwatermark}
 
@@ -27,22 +26,24 @@
 \label{app:glossary}
 
 
-This glossary is a quick-reference point, not a substitute for the chapter that actually develops a term. Each entry gives a one- or two-sentence working definition and points to the chapter (or chapters) where the concept is developed in full, usually with a worked numerical example; use the glossary to get unstuck on an unfamiliar term encountered before its formal introduction, then follow the pointer for the real treatment. Entries are alphabetized for lookup, since a reader hitting an unfamiliar term mid-chapter needs to find it quickly, not read the glossary front to back. This glossary deliberately does not redefine standard statistics and machine learning vocabulary (regression, neural network, gradient descent, and the like) that this book's intended reader already knows; it covers finance- and trading-specific jargon, regulatory terms, and a handful of quantitative-finance terms of art (e.g., ``backtest,'' ``look-ahead bias'') that have a specific meaning in this context beyond their everyday use.
+This glossary is a quick-reference point, not a substitute for the chapter that actually develops a term. Each entry gives a one- or two-sentence working definition and points to the chapter (or chapters) where the concept is developed in full, usually with a worked numerical example; use the glossary to get unstuck on an unfamiliar term encountered before its formal introduction, then follow the pointer for the real treatment. Entries are alphabetized for lookup, since a reader hitting an unfamiliar term mid-chapter needs to find it quickly, not read the glossary front to back. This glossary deliberately does not redefine standard statistics and machine learning vocabulary (regression, neural network, gradient descent, and the like) that this book's intended reader already knows; it covers finance- and trading-specific jargon, regulatory terms, and a handful of quantitative-finance terms of art, such as ``backtest'' and ``look-ahead bias,'' that have a specific meaning in this context beyond their everyday use.
 
 
 \begin{description}
 
-\item[\textbf{Adverse selection}]\index{adverse selection} The risk that a market maker's counterparty knows something the market maker does not, so that trading against better-informed counterparties is systematically unprofitable; one of the three components Chapter~\chnum{markets} decomposes the bid-ask spread into.
+\item[\textbf{Adjusted price series}]\index{price adjustment for corporate actions} A price history in which every price before a stock split or a dividend is multiplied by an adjustment factor (the split ratio, or $1 - D/P$ for a dividend $D$, where $P$ is the close on the day before the ex-dividend date), so that returns computed from it count neither event as a loss. Each new dividend rescales all earlier prices, so an adjusted series downloaded today differs in level from one downloaded a year earlier, although the returns agree. See Chapter~\chnum{python}.
+
+\item[\textbf{Adverse selection}]\index{adverse selection} The problem that arises when one side of a transaction knows something relevant that the other does not. In market making, it is the risk that a market maker's counterparty is better informed, so that trading against such counterparties is systematically unprofitable; it is one of the three components Chapter~\chnum{markets} decomposes the bid--ask spread into. In insurance, it is the tendency of higher-risk customers to seek more coverage, which underwriting and risk-based pricing are designed to counter. See Chapters~\chnum{markets} and \chnum{insurance}.
 
 \item[\textbf{Alpha}]\index{alpha} The portion of an investment's return that is not explained by its exposure to broad market risk (beta); loosely, ``skill'' or ``edge'' rather than just being exposed to a rising market. Chapter~\chnum{portfolio} defines alpha formally as the intercept in a factor-model regression.
 
-\item[\textbf{Alternative data}]\index{alternative data} Non-traditional data sources, such as satellite imagery, web traffic, or shipping data, used as an early proxy for economic activity that has not yet appeared in official statistics or financial statements. See Chapter~\chnum{altdata}.
+\item[\textbf{Alternative data}]\index{alternative data} Any data source used to inform an investment or credit decision that falls outside the traditional trio of market, fundamental, and macroeconomic data, such as satellite imagery, web traffic, or shipping data; often used as an early proxy for economic activity that has not yet appeared in official statistics or financial statements. See Chapter~\chnum{altdata}.
 
 \item[\textbf{AML (Anti-Money Laundering)}]\index{anti-money laundering (AML)} The set of laws, regulations, and institutional controls designed to detect and prevent the disguising of criminal proceeds as legitimate funds. See Chapter~\chnum{fraud}.
 
-\item[\textbf{Backtest}]\index{backtesting} Testing a trading strategy or model against historical data to estimate how it would have performed, a central tool of Chapter~\chnum{algotrading} that is also a common source of overly optimistic, overfit results if not done carefully.
+\item[\textbf{Backtest}]\index{backtesting} Testing a trading strategy or model against historical data to estimate how it would have performed, a central tool of Chapter~\chnum{algotrading} that is also a common source of overly optimistic, overfit results if not done carefully. In risk management, backtesting a VaR model means comparing how often realized losses exceeded the VaR figure with how often the model predicted they would (Chapter~\chnum{marketrisk}).
 
-\item[\textbf{Backtest overfitting}]\index{backtest overfitting} The distortion that arises when a strategy is selected as the best of many configurations tested on the same history, so that its reported performance reflects the maximum of many noisy estimates rather than a genuine edge. Chapter~\chnum{algotrading} shows that searching a hundred worthless strategies over five years of daily data yields an expected best Sharpe ratio of about 1.12. The deflated Sharpe ratio corrects for it.
+\item[\textbf{Backtest overfitting}]\index{backtest overfitting} The distortion that arises when a strategy is selected as the best of many configurations tested on the same history, so that its reported performance reflects the maximum of many noisy estimates rather than a genuine edge. Chapter~\chnum{algotrading} shows that searching a hundred worthless strategies over five years of daily data yields an expected best annualized in-sample Sharpe ratio of about 1.12. The deflated Sharpe ratio corrects for it.
 
 \item[\textbf{Balance sheet}]\index{balance sheet} A financial statement showing what a company owns (assets), what it owes (liabilities), and the residual claim of its owners (equity) at a single point in time. See Chapter~\chnum{statements}.
 
@@ -52,40 +53,41 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{Beta}]\index{beta} A measure of how sensitive an asset's returns are to the overall market's returns; a beta of 1.5 means the asset tends to move 1.5\% for every 1\% move in the market. First used informally in Chapter~\chnum{valuation}, then estimated directly from data in Chapter~\chnum{portfolio}.
 
-\item[\textbf{Bid-ask spread}]\index{bid-ask spread} The gap between the highest price a buyer is currently willing to pay (the bid) and the lowest price a seller is currently willing to accept (the ask); a direct, observable cost of trading and a proxy for an asset's liquidity. See Chapter~\chnum{markets}.
+\item[\textbf{Bid--ask spread}]\index{bid--ask spread} The gap between the highest price a buyer is currently willing to pay (the bid) and the lowest price a seller is currently willing to accept (the ask); a direct, observable cost of trading and a proxy for an asset's liquidity. See Chapter~\chnum{markets}.
 
-\item[\textbf{Black-Scholes-Merton model}]\index{Black-Scholes-Merton model} A closed-form formula for pricing European call and put options as a function of the underlying's price, the strike price, time to maturity, volatility, and the risk-free rate, derived independently by Black and Scholes and by Merton in 1973; the model whose Greeks (delta, gamma, vega, theta) are the standard language for describing an option position's risk. See Chapter~\chnum{valuation}.
+\item[\textbf{Black--Scholes--Merton model}]\index{Black--Scholes--Merton model} A closed-form formula for pricing European call and put options as a function of the underlying's price, the strike price, time to maturity, volatility, and the risk-free rate, derived independently by Black and Scholes and by Merton in 1973; the model whose Greeks (delta, gamma, vega, theta) are the standard language for describing an option position's risk. See Chapter~\chnum{valuation}.
 
-\item[\textbf{Bond}]\index{bond} A debt security in which the issuer (a company or government) promises to make periodic coupon payments and repay the bond's face value at maturity, in exchange for the money the bondholder lent upfront. See Chapter~\chnum{valuation}.
+\item[\textbf{Bond}]\index{bond} A debt security in which the issuer (a company or government) promises to make periodic coupon payments and repay the bond's face value at maturity, in exchange for the money the bondholder lent up front. See Chapters~\chnum{markets} and \chnum{valuation}.
 
 \item[\textbf{BSA (Bank Secrecy Act)}]\index{Bank Secrecy Act (BSA)} The primary U.S. law requiring banks to maintain records and file reports (CTRs and SARs) that assist in detecting money laundering. See Chapter~\chnum{fraud}.
 
-\item[\textbf{Call option}]\index{call option} A contract giving its holder the right, but not the obligation, to buy the underlying asset at a fixed strike price on or before a specified date; the holder profits if the underlying's price rises above the strike. See Chapter~\chnum{valuation}.
+\item[\textbf{Call option}]\index{call option} A contract giving its holder the right, but not the obligation, to buy the underlying asset at a fixed strike price on or before a specified date; it pays off if the underlying's price is above the strike at exercise, and the holder profits only if that payoff exceeds the premium paid. See Chapter~\chnum{valuation}.
 
-\item[\textbf{CAPM (Capital Asset Pricing Model)}]\index{capital asset pricing model (CAPM)} A model relating an asset's expected return to its beta and the market's expected excess return; the foundational single-factor model that later multi-factor models extend. See Chapter~\chnum{portfolio}.
+\item[\textbf{CAPM (Capital Asset Pricing Model)}]\index{capital asset pricing model (CAPM)} A model relating an asset's expected return to its beta and the market's expected excess return; the foundational single-factor model that later multi-factor models extend. See Chapters~\chnum{valuation} and \chnum{portfolio}.
 
 \item[\textbf{Cash flow statement}]\index{cash flow statement} A financial statement reconciling a company's cash balance from one period to the next, broken into operating, investing, and financing activities. See Chapter~\chnum{statements}.
 
-\item[\textbf{Catastrophe bond}]\index{catastrophe bond} A bond whose investors lose principal if a specified catastrophe (a hurricane or earthquake meeting defined criteria) occurs, the proceeds going to the issuing insurer or reinsurer; a way of passing modeled tail risk directly to capital markets, paying a spread largely uncorrelated with ordinary market risk. See Chapter~\chnum{insurance}.
+\item[\textbf{Catastrophe bond}]\index{catastrophe bond} A bond whose investors lose principal if a specified catastrophe (a hurricane or earthquake meeting defined criteria) occurs, the proceeds going to the sponsoring insurer or reinsurer; a way of passing modeled tail risk directly to capital markets, paying a spread largely uncorrelated with ordinary market risk. See Chapter~\chnum{insurance}.
 
 \item[\textbf{CDD / EDD (Customer / Enhanced Due Diligence)}]\index{customer due diligence (CDD)}\index{enhanced due diligence (EDD)} CDD is the baseline process of verifying a customer's identity and establishing their expected activity profile at onboarding; EDD applies heightened scrutiny to higher-risk customers, such as politically exposed persons. See Chapter~\chnum{fraud}.
 
 \item[\textbf{CDS (Credit Default Swap)}]\index{credit default swap (CDS)} A derivative contract in which the protection buyer pays a periodic premium in exchange for a payout if a specified borrower defaults; effectively insurance against default. See Chapter~\chnum{creditrisk}.
 
 \item[\textbf{CECL (Current Expected Credit Losses)}]\index{Current Expected Credit Losses (CECL)} The U.S. accounting standard requiring a lender to provision, from the day a loan is originated, against the credit losses expected over its entire remaining life rather than only the next twelve months. Its international counterpart is IFRS 9. See Chapter~\chnum{creditrisk}.
+
 \item[\textbf{Chain ladder}]\index{chain ladder} The classical actuarial method for estimating loss reserves: arrange cumulative claims by accident year and development age, estimate average development factors from completed history, and project each open year to its ultimate cost. See Chapter~\chnum{insurance}.
 
-\item[\textbf{Circuit breaker}]\index{circuit breaker} An exchange rule that automatically halts trading in a security (or an entire market) after a sufficiently large price move, intended to give participants time to reassess rather than trade on a possible error or panic. See Chapter~\chnum{hft}.
+\item[\textbf{Circuit breaker}]\index{circuit breaker} An exchange rule that automatically halts trading in a security (or an entire market) after a sufficiently large price move, intended to give participants time to reassess rather than trade on a possible error or panic. See Chapters~\chnum{algotrading} and \chnum{hft}.
 
 \item[\textbf{Clearinghouse}]\index{clearinghouse} An intermediary that stands between the two counterparties to a trade after execution, guaranteeing settlement and reducing counterparty risk. See Chapter~\chnum{markets}.
 
 \item[\textbf{COGS (Cost of Goods Sold)}]\index{cost of goods sold (COGS)} The direct costs attributable to producing the goods or services a company sells, subtracted from revenue to compute gross profit. See Chapter~\chnum{statements}.
 
-\item[\textbf{Collateral}]\index{collateral} Assets a borrower pledges to a lender to secure a loan, which the lender may seize if the borrower defaults; the basis for how loss given default depends on how well an exposure is secured. See Chapters~\chnum{markets} and \chnum{creditrisk}.
+\item[\textbf{Cointegration}]\index{cointegration} A long-run statistical relationship between two or more non-stationary time series whose particular linear combination is itself stationary; the basis for pairs-trading strategies. See Chapters~\chnum{timeseries} and \chnum{algotrading}.
+
+\item[\textbf{Collateral}]\index{collateral} Assets a borrower pledges to a lender to secure a loan, which the lender may seize if the borrower defaults, or that a derivative counterparty posts against what it owes (variation margin); the basis for how loss given default depends on how well an exposure is secured. See Chapters~\chnum{markets} and \chnum{creditrisk}.
 
 \item[\textbf{Co-location}]\index{co-location} Renting rack space physically inside (or adjacent to) an exchange's own data center specifically to minimize the network latency of sending and receiving orders. See Chapter~\chnum{hft}.
-
-\item[\textbf{Cointegration}]\index{cointegration} A long-run statistical relationship between two or more non-stationary time series whose particular linear combination is itself stationary; the basis for pairs-trading strategies. See Chapters~\chnum{timeseries} and \chnum{algotrading}.
 
 \item[\textbf{Combined ratio}]\index{combined ratio} An insurer's losses plus expenses divided by its premiums; below $100\%$ the underwriting operation is profitable in its own right, and even slightly above $100\%$ an insurer may profit overall from investment income on float. See Chapter~\chnum{insurance}.
 
@@ -93,21 +95,21 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{Coupon}]\index{coupon} The periodic interest payment a bond issuer promises to pay its bondholders, usually expressed as an annual percentage of the bond's face value. See Chapter~\chnum{valuation}.
 
-\item[\textbf{Credibility theory}]\index{credibility theory} The actuarial formula for blending an individual risk's own claims experience with its class average, weighting by $Z = n/(n+k)$; Bayesian shrinkage derived by actuaries decades before machine learning rederived it as regularization. See Chapter~\chnum{insurance}.
+\item[\textbf{Credibility theory}]\index{credibility theory} The actuarial method for blending an individual risk's own claims experience with its class average, giving the risk's own experience the weight $Z = n/(n+k)$, where $n$ is the number of periods of experience and $k$ is the ratio of the variance of claims within a risk to the variance of mean claims across risks; Bayesian shrinkage derived by actuaries decades before machine learning rederived it as regularization. See Chapter~\chnum{insurance}.
 
-\item[\textbf{Credit rating}]\index{credit rating} A letter grade (e.g., AAA, BBB, CCC) assigned by a rating agency summarizing an issuer's or bond's creditworthiness. See Chapter~\chnum{creditrisk}.
+\item[\textbf{Credit rating}]\index{credit rating} A letter grade (such as AAA, BBB, or CCC) assigned by a rating agency summarizing an issuer's or bond's creditworthiness; it ranks credit quality rather than stating a default probability. See Chapters~\chnum{markets} and \chnum{creditrisk}.
 
-\item[\textbf{Credit spread}]\index{credit spread} The extra yield a risky bond pays over a comparable risk-free bond, compensating the lender for default risk; wider spreads mean the market perceives more credit risk. See Chapters~\chnum{ml} and \chnum{creditrisk}.
+\item[\textbf{Credit spread}]\index{credit spread} The extra yield a risky bond pays over a comparable risk-free bond, compensating the lender for default risk; wider spreads mean the market perceives more credit risk. See Chapters~\chnum{valuation}, \chnum{ml}, and~\chnum{creditrisk}.
 
 \item[\textbf{CTR (Currency Transaction Report)}]\index{Currency Transaction Report (CTR)} A report a U.S. financial institution must file for any cash transaction exceeding \$10,000, regardless of whether the transaction looks suspicious. See Chapter~\chnum{fraud}.
 
-\item[\textbf{Dark pool}]\index{dark pools} A private trading venue that does not publicly display its order book before a trade executes, used mainly by large institutional traders seeking to limit the market impact of a large order. See Chapter~\chnum{markets}.
+\item[\textbf{Dark pool}]\index{dark pools} A private trading venue that does not publicly display its order book before a trade executes, used mainly by large institutional traders seeking to limit the market impact of a large order. See Chapters~\chnum{markets} and \chnum{algotrading}.
 
 \item[\textbf{Default}]\index{default} A borrower's failure to make a required payment on a debt obligation as promised; the event whose probability (PD), severity (LGD), and exposure (EAD) together determine expected credit loss. See Chapter~\chnum{creditrisk}.
 
 \item[\textbf{Derivative}]\index{derivative} A financial contract whose value is derived from the price of some other, underlying asset (a stock, a bond, a rate, a commodity), rather than having independent value of its own; options, futures, and CDS are all derivatives covered in this book. See Chapters~\chnum{markets} and \chnum{valuation}.
 
-\item[\textbf{Disparate impact}]\index{disparate impact} A legal theory under which a facially neutral policy or model is nonetheless unlawful if it produces a substantially worse outcome for a protected group, regardless of intent; the four-fifths rule is the most common numerical screen for it. In U.S. consumer credit, a 2026 amendment of Regulation B removed the theory's ``effects test'' under ECOA, effective 21 July 2026, though the Fair Housing Act and some state laws still apply it. See Chapter~\chnum{xai}.
+\item[\textbf{Disparate impact}]\index{disparate impact} A legal theory under which a facially neutral policy or model can be unlawful, regardless of intent, if it produces a substantially worse outcome for a protected group and is not justified by a legitimate business need that a less discriminatory alternative could meet; the four-fifths rule is the most common numerical screen for it. In U.S. consumer credit, a 2026 amendment of Regulation B by the Consumer Financial Protection Bureau removed the theory's ``effects test'' under the Equal Credit Opportunity Act, effective July 21, 2026, though the Fair Housing Act and some state laws still apply it. See Chapter~\chnum{xai}.
 
 \item[\textbf{Diversification}]\index{diversification} Combining assets whose returns are not perfectly correlated so that a portfolio's overall risk is less than the weighted average of its individual assets' risks. See Chapters~\chnum{python} and \chnum{portfolio}.
 
@@ -115,23 +117,27 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{Dividend Discount Model (DDM)}]\index{dividend discount model (DDM)} A valuation method that prices a stock as the present value of all its expected future dividend payments. See Chapter~\chnum{valuation}.
 
-\item[\textbf{Drawdown}]\index{drawdown} The decline in a portfolio's value from its most recent peak to a subsequent trough, usually expressed as a percentage; maximum drawdown is a common risk metric because it captures the pain of a losing streak in a way volatility alone does not. See Chapter~\chnum{algotrading}.
+\item[\textbf{Drawdown}]\index{drawdown} The decline in a portfolio's value from its most recent peak to a subsequent trough, usually expressed as a percentage; maximum drawdown, the largest such decline over a period, is a common risk metric because it measures how far an account falls during a losing streak, which volatility alone does not. See Chapters~\chnum{python} and \chnum{marketrisk}.
 
-\item[\textbf{Duration}]\index{duration} A bond's approximate percentage price sensitivity to a small change in interest rates; a duration of 5 means the bond's price falls by roughly 5\% for every 1 percentage point rise in yields. See Chapter~\chnum{valuation}.
+\item[\textbf{Duration}]\index{duration} A measure of a bond's sensitivity to interest rates. Macaulay duration is the average time to the bond's cash flows, weighted by the present value of each; modified duration is the approximate percentage price change for a small change in yield, so a modified duration of 5 means the bond's price falls by roughly 5\% for every 1 percentage point rise in yields. See Chapter~\chnum{valuation}.
 
 \item[\textbf{EAD (Exposure at Default)}]\index{exposure at default (EAD)} The estimated amount a lender is exposed to at the moment a borrower defaults, one of the three components (with PD and LGD) of expected loss. See Chapter~\chnum{creditrisk}.
 
 \item[\textbf{EBITDA}]\index{EBITDA} Earnings Before Interest, Taxes, Depreciation, and Amortization; a rough proxy for a company's operating cash-generating ability that strips out financing decisions, tax jurisdiction effects, and non-cash accounting charges. See Chapter~\chnum{statements}.
 
-\item[\textbf{ECOA (Equal Credit Opportunity Act)}]\index{Equal Credit Opportunity Act (ECOA)} The U.S. law prohibiting credit discrimination on the basis of race, sex, and other protected characteristics, and requiring lenders to provide specific reasons when denying credit. Since 21 July 2026 its implementing Regulation B no longer recognizes disparate-impact liability; disparate treatment remains prohibited. See Chapter~\chnum{xai}.
+\item[\textbf{ECOA (Equal Credit Opportunity Act)}]\index{Equal Credit Opportunity Act (ECOA)} The U.S. law prohibiting credit discrimination on the basis of race, sex, and other protected characteristics, and requiring lenders to provide specific reasons when denying credit. Since July 21, 2026, its implementing Regulation B no longer recognizes disparate-impact liability; disparate treatment remains prohibited. See Chapter~\chnum{xai}.
 
 \item[\textbf{Efficient frontier}]\index{efficient frontier} The set of portfolios that offer the highest expected return for each level of risk (or, equivalently, the lowest risk for each level of expected return). See Chapter~\chnum{portfolio}.
+
+\item[\textbf{Efficient market hypothesis (EMH)}]\index{efficient market hypothesis (EMH)} The hypothesis that prices already reflect the available information, so a trading rule built on that information cannot earn an excess return after adjusting for risk. Its three forms differ in what counts as available: past prices and trading volume (the weak form), all public information (the semi-strong form), or private information as well (the strong form). See Chapter~\chnum{intro}.
 
 \item[\textbf{ESG (Environmental, Social, and Governance)}]\index{ESG investing} A set of non-financial criteria used to evaluate a company's or portfolio's exposure to environmental, social, and governance-related risks and practices. See Chapter~\chnum{portfolio}.
 
 \item[\textbf{Exchange}]\index{exchange} A regulated, centralized venue where buyers and sellers meet to trade standardized securities under a common set of rules. See Chapter~\chnum{markets}.
 
-\item[\textbf{Expected Loss}]\index{expected loss} The average loss a lender expects on a credit exposure, computed as the product of probability of default, loss given default, and exposure at default. See Chapter~\chnum{creditrisk}.
+\item[\textbf{Ex-dividend date}]\index{dividend} The first day on which a buyer of a stock is no longer entitled to the coming dividend. The price drops by roughly the dividend on that day, which is why returns are computed from an adjusted price series rather than from raw prices. See Chapter~\chnum{python}.
+
+\item[\textbf{Expected loss}]\index{expected loss} The average loss a lender expects on a credit exposure, computed as the product of probability of default, loss given default, and exposure at default. See Chapter~\chnum{creditrisk}.
 
 \item[\textbf{Expected Shortfall (ES)}]\index{Expected Shortfall (ES)} The average loss in the worst scenarios beyond the VaR threshold; unlike VaR, it answers ``how bad, on average, is a bad day'' rather than just ``how bad is a day that is bad enough.'' Also called Conditional VaR (CVaR). See Chapter~\chnum{marketrisk}.
 
@@ -141,33 +147,39 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{FATF (Financial Action Task Force)}]\index{Financial Action Task Force (FATF)} An intergovernmental body that sets international standards for combating money laundering and terrorist financing. See Chapter~\chnum{fraud}.
 
-\item[\textbf{Fat-finger error}]\index{fat-finger error} A large, unintended order caused by human data-entry error (an extra zero, a misplaced decimal) rather than a deliberate trading decision; exchanges use price collars specifically to limit the damage such an error can cause. See Chapter~\chnum{hft}.
+\item[\textbf{Fat-finger error}]\index{fat-finger error} A large, unintended order caused by human data-entry error (an extra zero, a misplaced decimal) rather than a deliberate trading decision. Trading firms' pre-trade risk checks apply a price collar, rejecting any order priced outside a band around the current price, so that such an order, or one produced by a software defect, never reaches the exchange. See Chapter~\chnum{hft}.
 
-\item[\textbf{Four-fifths rule}]\index{four-fifths rule} A screening threshold from the EEOC's 1978 Uniform Guidelines on employee selection, borrowed by fair-lending analysts as a heuristic rather than a legal test for credit: if a protected group's selection or approval rate is less than 80\% of the most-favored group's rate, the practice is flagged as having a possible disparate impact. See Chapter~\chnum{xai}.
+\item[\textbf{Flight to quality}]\index{flight to quality} A rush by investors out of risky assets into the safest ones during a crisis, which makes markets that normally move independently move together. The standard example is the period after Russia's August 1998 default on its domestic debt, in which Long-Term Capital Management failed. See Chapter~\chnum{intro}.
 
-\item[\textbf{Free Cash Flow (FCF)}]\index{free cash flow (FCF)} The cash a company generates after covering the capital expenditures needed to sustain its operations; the actual cash available to pay down debt, pay dividends, or reinvest. See Chapters~\chnum{statements} and \chnum{valuation}.
+\item[\textbf{Four-fifths rule}]\index{four-fifths rule} A screening threshold from the 1978 Uniform Guidelines on Employee Selection Procedures of the U.S. Equal Employment Opportunity Commission and other federal agencies, borrowed by fair-lending analysts as a heuristic rather than a legal test for credit: if a protected group's selection or approval rate is less than 80\% of the most-favored group's rate, the practice is flagged as having a possible disparate impact. See Chapter~\chnum{xai}.
+
+\item[\textbf{Free Cash Flow (FCF)}]\index{free cash flow (FCF)} In its simplest form, cash flow from operations minus capital expenditures: the cash a company generates after paying for its investment in fixed assets. Chapter~\chnum{statements} distinguishes two varieties: free cash flow to the firm (FCFF), available to all capital providers and discounted at the WACC to value the whole enterprise, and free cash flow to equity (FCFE), what remains for shareholders after debtholders are paid and net new borrowing is received, discounted at the cost of equity. See Chapters~\chnum{statements} and \chnum{valuation}.
 
 \item[\textbf{FRTB (Fundamental Review of the Trading Book)}]\index{Fundamental Review of the Trading Book (FRTB)} A Basel Committee framework overhauling how banks must measure and hold capital against market risk, developed in response to weaknesses the 2008 financial crisis exposed in earlier VaR-based approaches. See Chapter~\chnum{marketrisk}.
 
 \item[\textbf{Futures contract}]\index{futures contract} A standardized, exchange-traded agreement to buy or sell an asset at a predetermined price on a specified future date, marked to market daily. See Chapter~\chnum{markets}.
 
 \item[\textbf{GAAP (Generally Accepted Accounting Principles)}]\index{generally accepted accounting principles (GAAP)} The accounting standards used for financial reporting in the United States, the counterpart to the International Financial Reporting Standards used across much of the rest of the world. Differences between the two are one reason ratios pooled across firms in different jurisdictions may not be comparable. See Chapter~\chnum{statements}.
+
 \item[\textbf{GARCH}]\index{GARCH model} Generalized Autoregressive Conditional Heteroskedasticity; a time-series model in which today's volatility depends on past volatility and past shocks, capturing the empirical fact that volatile periods tend to cluster together. See Chapter~\chnum{timeseries}.
 
-\item[\textbf{Greeks}]\index{Greeks} The sensitivities of an option's price to various underlying factors: delta (price), gamma (delta's own sensitivity to price), vega (volatility), and theta (time). See Chapter~\chnum{valuation}.
+\item[\textbf{Greeks}]\index{Greeks} The sensitivities of an option's price to its inputs: delta (the underlying's price), gamma (delta's own sensitivity to that price), vega (volatility), theta (the passage of time), and rho (the interest rate). They are the coefficients of a Taylor expansion of the option's price change, which is how Chapter~\chnum{valuation} uses them together: a delta hedge removes the first-order price term but leaves the position exposed to gamma, theta, vega, and rho. See Chapters~\chnum{valuation} and \chnum{marketrisk}.
 
 \item[\textbf{Gross margin}]\index{gross margin} Gross profit (revenue minus cost of goods sold) divided by revenue, expressed as a percentage. See Chapter~\chnum{statements}.
 
 \item[\textbf{Hedge}]\index{hedging} A position taken specifically to offset the risk of an existing position, reducing (rather than eliminating) exposure to an adverse price move. See Chapters~\chnum{valuation} and \chnum{marketrisk}.
 
 \item[\textbf{IFRS 9}]\index{IFRS 9} The international accounting standard governing provisions for credit losses, which sorts every exposure into one of three stages and requires 12-month expected credit loss for performing exposures but \emph{lifetime} expected loss once credit risk has increased significantly since origination. See Chapter~\chnum{creditrisk}.
+
+\item[\textbf{Implementation shortfall}]\index{implementation shortfall} The gap between the price at which the decision to trade was made (the decision price) and the price at which the order was actually executed, for a buy order the execution price minus the decision price; often called slippage. It bundles market impact, timing risk, and any price drift between decision and execution, and it is the standard metric of transaction cost analysis. See Chapter~\chnum{algotrading}.
+
 \item[\textbf{Implied volatility}]\index{implied volatility} The volatility level that, when plugged into an option-pricing model, reproduces the option's actual observed market price; a market-implied forecast of future volatility rather than a measure of past volatility. See Chapter~\chnum{valuation}.
 
-\item[\textbf{Integration}]\index{money laundering!integration} The final stage of money laundering, in which layered funds are reintroduced into the legitimate economy (e.g., through a real estate purchase) and become largely indistinguishable from legitimately earned money. See Chapter~\chnum{fraud}.
+\item[\textbf{Integration}]\index{money laundering!integration} The final stage of money laundering, in which layered funds are reintroduced into the legitimate economy (through a real estate purchase, for instance) and become largely indistinguishable from legitimately earned money. See Chapter~\chnum{fraud}.
 
-\item[\textbf{Inventory risk}]\index{inventory risk} The risk a market maker bears that its current net position (long or short) moves against it before an offsetting trade arrives; one of the three components of the bid-ask spread and the central concern of inventory-based market-making models. See Chapters~\chnum{markets} and \chnum{algotrading}.
+\item[\textbf{Inventory risk}]\index{inventory risk} The risk a market maker bears that its current net position (long or short) moves against it before an offsetting trade arrives; one of the three components of the bid--ask spread and the central concern of inventory-based market-making models. See Chapters~\chnum{markets} and \chnum{algotrading}.
 
-\item[\textbf{IPO (Initial Public Offering)}]\index{initial public offering (IPO)} A company's first sale of shares to the public, converting it from privately to publicly held. See Chapter~\chnum{markets}.
+\item[\textbf{IPO (Initial Public Offering)}]\index{initial public offering (IPO)} A company's first sale of shares to the public, converting it from privately to publicly held; it takes place in the primary market that Chapter~\chnum{markets} describes, usually with an investment bank underwriting the issue.
 
 \item[\textbf{Key risk indicator (KRI)}]\index{key risk indicators (KRIs)} A measurable quantity, such as staff overtime hours, system downtime, or employee turnover, tracked because it plausibly signals elevated operational-loss risk before any loss occurs; the input to predictive early-warning models of operational risk. See Chapter~\chnum{oprisk}.
 
@@ -181,7 +193,7 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{Leverage}]\index{leverage} The use of borrowed money to increase the potential return (and risk) of an investment or a company's balance sheet. See Chapters~\chnum{statements} and \chnum{marketrisk}.
 
-\item[\textbf{LGD (Loss Given Default)}]\index{loss given default (LGD)} The fraction of an exposure a lender expects to lose if a borrower defaults, after accounting for any recovery (e.g., from collateral). See Chapter~\chnum{creditrisk}.
+\item[\textbf{LGD (Loss Given Default)}]\index{loss given default (LGD)} The fraction of an exposure a lender expects to lose if a borrower defaults, after accounting for any recovery, such as from collateral. See Chapter~\chnum{creditrisk}.
 
 \item[\textbf{Limit order}]\index{limit order} An order to buy or sell at a specified price or better, which rests in the order book until it either executes against an incoming order or is canceled. See Chapter~\chnum{markets}.
 
@@ -189,7 +201,7 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{Long position}]\index{long position} Owning an asset outright, profiting if its price rises; the ordinary way of holding an investment, as opposed to a short position. See Chapter~\chnum{markets}.
 
-\item[\textbf{Look-ahead bias}]\index{look-ahead bias} A backtesting error in which a strategy or model is (often inadvertently) given access to information that would not actually have been available at the time of the simulated decision, producing an unrealistically good result. See Chapter~\chnum{altdata}.
+\item[\textbf{Look-ahead bias}]\index{look-ahead bias} A backtesting error in which a strategy or model is (often inadvertently) given access to information that would not actually have been available at the time of the simulated decision, producing an unrealistically good result. See Chapters~\chnum{algotrading} and \chnum{altdata}.
 
 \item[\textbf{Loss distribution approach}]\index{loss distribution approach} The classical actuarial method for quantifying operational risk: build the distribution of a year's total operational losses from a separately estimated frequency distribution (how many loss events occur) and severity distribution (how large each one is), typically by Monte Carlo simulation, then read capital off a far-tail quantile. See Chapter~\chnum{oprisk}.
 
@@ -209,20 +221,21 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{Merton model}]\index{Merton model} A structural credit-risk model treating a firm's equity as a call option on its assets, with default occurring if asset value falls below the face value of debt at maturity. See Chapter~\chnum{creditrisk}.
 
+\item[\textbf{Model risk}]\index{model risk} The risk that a model is wrong, misused, or misunderstood, and that a decision relying on it is therefore wrong even though the model appeared to function correctly; regulators require it to be managed as a risk in its own right. See Chapters~\chnum{marketrisk} and \chnum{oprisk}.
 
-\item[\textbf{Model risk}]\index{model risk} The risk that a model is wrong, misused, or misunderstood, and that a decision relying on it is therefore wrong even though the model appeared to function correctly; regulators treat it as an operational-risk discipline in its own right. See Chapters~\chnum{marketrisk} and \chnum{oprisk}.
+\item[\textbf{Moral hazard}]\index{moral hazard} The tendency of a party shielded from losses to take more risk: a bank that expects to be rescued, or an insured party who takes less care once covered. Insurers counter it with deductibles and coverage limits. See Chapters~\chnum{intro} and~\chnum{insurance}.
 
-\item[\textbf{NBBO (National Best Bid and Offer)}]\index{National Best Bid and Offer (NBBO)} The highest bid and the lowest offer available across all US equity exchanges, consolidated and published by the Securities Information Processor; Regulation NMS requires brokers to respect it when routing and executing orders. See Chapter~\chnum{hft}.
+\item[\textbf{NBBO (National Best Bid and Offer)}]\index{National Best Bid and Offer (NBBO)} The highest bid and the lowest offer available across all U.S. equity exchanges, consolidated and published by the Securities Information Processor; the order protection rule of Regulation NMS (National Market System) bars trading centers from executing trades at prices worse than the best quotes displayed on other exchanges. See Chapter~\chnum{hft}.
 
-\item[\textbf{Net Present Value (NPV)}]\index{net present value (NPV)} The present value of an investment's expected future cash flows minus its upfront cost; a positive NPV indicates the investment is expected to create value. See Chapter~\chnum{valuation}.
+\item[\textbf{Net Present Value (NPV)}]\index{net present value (NPV)} The present value of an investment's expected future cash flows minus its up-front cost; a positive NPV indicates the investment is expected to create value. See Chapter~\chnum{valuation}.
 
 \item[\textbf{No-arbitrage}]\index{no-arbitrage pricing} The principle that two portfolios with identical future payoffs must have the same price today, since otherwise a riskless profit could be locked in; the foundation of most derivatives-pricing theory. See Chapters~\chnum{markets} and \chnum{valuation}.
 
-\item[\textbf{Notional (value)}]\index{notional value} The total value a derivative contract controls or references, as distinct from the (usually much smaller) amount of capital actually posted to enter the position. See Chapter~\chnum{valuation}.
+\item[\textbf{Notional (value)}]\index{notional value} The total value a derivative contract controls or references (for a swap, the principal amount on which its payments are computed, which itself never changes hands), as distinct from the usually much smaller amount of capital actually posted to enter the position. See Chapter~\chnum{markets}.
 
-\item[\textbf{Operational risk}]\index{operational risk} The risk of loss resulting from inadequate or failed internal processes, people, and systems, or from external events, a rogue trader, a systems outage, a mis-sold product, as distinct from the market risk of price moves and the credit risk of counterparty default. See Chapter~\chnum{oprisk}.
+\item[\textbf{Operational risk}]\index{operational risk} The risk of loss resulting from inadequate or failed internal processes, people, and systems, or from external events (a rogue trader, a systems outage, a mis-sold product), as distinct from the market risk of price moves and the credit risk of counterparty default. See Chapter~\chnum{oprisk}.
 
-\item[\textbf{Option}]\index{option} A derivative contract giving its holder the right, but not the obligation, to buy or sell an underlying asset at a fixed strike price by a specified date, in exchange for an upfront premium; see \emph{call option} and \emph{put option} for the two basic types. See Chapter~\chnum{valuation}.
+\item[\textbf{Option}]\index{option} A derivative contract giving its holder the right, but not the obligation, to buy or sell an underlying asset at a fixed strike price by a specified date, in exchange for an up-front premium. The two basic types, the call option and the put option, have their own entries. See Chapter~\chnum{valuation}.
 
 \item[\textbf{Order book}]\index{limit order book} The list of all currently resting limit orders for a given security, organized by price level, showing the depth of buying and selling interest at each price. See Chapter~\chnum{markets}.
 
@@ -234,7 +247,6 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{PD (Probability of Default)}]\index{probability of default (PD)} The estimated likelihood that a borrower will fail to meet its debt obligations over a given time horizon. See Chapter~\chnum{creditrisk}.
 
-
 \item[\textbf{PIN (Probability of Informed Trading)}]\index{Probability of Informed Trading (PIN)} A market microstructure measure of the fraction of order flow estimated to come from traders with private information, as opposed to uninformed liquidity traders. See Chapter~\chnum{hft}.
 
 \item[\textbf{Placement}]\index{money laundering!placement} The first stage of money laundering: introducing illicit cash into the financial system, for example through structured deposits. See Chapter~\chnum{fraud}.
@@ -243,13 +255,13 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{Present Value (PV)}]\index{present value (PV)} The value today of a future cash flow (or stream of cash flows), computed by discounting it back at an appropriate rate. See Chapter~\chnum{valuation}.
 
-\item[\textbf{Prime broker}]\index{prime broker} A bank or securities firm providing a bundle of services (financing, securities lending, clearing) to institutional clients such as hedge funds. See Chapter~\chnum{markets}.
+\item[\textbf{Primary market}]\index{primary market} The market in which securities are first sold by their issuer to investors (an IPO, for instance), as opposed to a secondary market where existing securities change hands between investors. See Chapter~\chnum{markets}.
 
-\item[\textbf{Primary market}]\index{primary market} The market in which securities are first sold by their issuer to investors (e.g., an IPO), as opposed to a secondary market where existing securities change hands between investors. See Chapter~\chnum{markets}.
+\item[\textbf{Prime broker}]\index{prime broker} A bank or securities firm providing a bundle of services (financing, securities lending, clearing) to institutional clients such as hedge funds. See Chapter~\chnum{markets}.
 
 \item[\textbf{Pure premium}]\index{pure premium} The expected loss cost of an insurance policy, expected claim frequency times expected claim severity, before loading for expenses and profit; the risk-based core of an insurance price. See Chapter~\chnum{insurance}.
 
-\item[\textbf{Put option}]\index{put option} A contract giving its holder the right, but not the obligation, to sell the underlying asset at a fixed strike price on or before a specified date; the holder profits if the underlying's price falls below the strike. See Chapter~\chnum{valuation}.
+\item[\textbf{Put option}]\index{put option} A contract giving its holder the right, but not the obligation, to sell the underlying asset at a fixed strike price on or before a specified date; it pays off if the underlying's price is below the strike at exercise, and the holder profits only if that payoff exceeds the premium paid. See Chapter~\chnum{valuation}.
 
 \item[\textbf{Recovery rate}]\index{recovery rate} The fraction of a defaulted exposure a lender ultimately recovers, typically through collateral or bankruptcy proceedings; loss given default is simply one minus the recovery rate. See Chapter~\chnum{creditrisk}.
 
@@ -261,23 +273,23 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{Risk-free rate}]\index{risk-free rate} The theoretical return on an investment with zero risk of default, typically proxied in practice by a short-term government bond yield; the baseline every risk premium (equity risk premium, credit spread) is measured against. See Chapters~\chnum{valuation} and \chnum{portfolio}.
 
-\item[\textbf{ROA (Return on Assets)}]\index{return on assets (ROA)} Net income divided by total assets, measuring how efficiently a company generates profit from everything it owns. See Chapter~\chnum{statements}.
-
-\item[\textbf{ROE (Return on Equity)}]\index{return on equity (ROE)} Net income divided by shareholders' equity, measuring the return generated on shareholders' invested capital. See Chapter~\chnum{statements}.
-
-\item[\textbf{ROIC (Return on Invested Capital)}]\index{return on invested capital (ROIC)} After-tax operating profit divided by the total capital (debt plus equity) invested in the business, often compared against WACC to judge whether a company is creating or destroying economic value. See Chapter~\chnum{statements}.
+\item[\textbf{ROA (Return on Assets)}]\index{return on assets (ROA)} Net income divided by total assets, measuring how efficiently a company generates profit from everything it owns. It equals net margin times asset turnover, the first two factors of the DuPont decomposition of ROE in Chapter~\chnum{statements}.
 
 \item[\textbf{Robo-advisor}]\index{robo-advisor} An automated investment-advisory service that builds and manages a portfolio for a client based on a short risk questionnaire, typically using mean-variance or similar optimization rather than a human advisor's judgment. See Chapter~\chnum{portfolio}.
 
-\item[\textbf{Rogue trading}]\index{rogue trading} Unauthorized trading by an employee who conceals positions or losses from their institution's own controls, historically the source of several multi-billion-dollar operational losses (Barings in 1995, Soci\'et\'e G\'en\'erale in 2008, UBS in 2011) and the canonical example of internal fraud among the Basel operational-risk event types. See Chapter~\chnum{oprisk}.
+\item[\textbf{ROE (Return on Equity)}]\index{return on equity (ROE)} Net income divided by shareholders' equity, measuring the return generated on shareholders' invested capital. See Chapter~\chnum{statements}.
 
-\item[\textbf{SAR (Suspicious Activity Report)}]\index{Suspicious Activity Report (SAR)} A report a financial institution must file for any transaction pattern, regardless of size, that appears designed to evade reporting requirements or otherwise suggests criminal activity. See Chapter~\chnum{fraud}.
+\item[\textbf{Rogue trading}]\index{rogue trading} Unauthorized trading by an employee who conceals positions or losses from their institution's own controls, historically the source of several billion-dollar operational losses (Barings in 1995, Soci\'et\'e G\'en\'erale in 2008, UBS in 2011) and the canonical example of internal fraud among the Basel operational-risk event types. See Chapter~\chnum{oprisk}.
+
+\item[\textbf{ROIC (Return on Invested Capital)}]\index{return on invested capital (ROIC)} After-tax operating profit divided by the total capital (debt plus equity) invested in the business, often compared against WACC to judge whether a company is creating or destroying economic value. See Chapter~\chnum{statements}.
 
 \item[\textbf{Sanctions screening}]\index{sanctions screening} Checking counterparties against government-maintained lists of prohibited individuals, entities, and countries; a binary legal-compliance check rather than a statistical risk model. See Chapter~\chnum{fraud}.
 
+\item[\textbf{SAR (Suspicious Activity Report)}]\index{Suspicious Activity Report (SAR)} A report a financial institution must file for a transaction or pattern, generally of \$5,000 or more, that appears designed to evade reporting requirements or otherwise suggests criminal activity; unlike a CTR, it is triggered by suspicion rather than by the amount alone. See Chapter~\chnum{fraud}.
+
 \item[\textbf{Scenario analysis}]\index{scenario analysis} Structured expert judgment estimating the frequency and severity of severe hypothetical events that have not occurred but plausibly could; in operational risk, the one data element able to speak to genuinely unprecedented tail events, and in market risk, a companion to statistical stress testing. See Chapters~\chnum{marketrisk} and \chnum{oprisk}.
 
-\item[\textbf{Secondary market}]\index{secondary market} The market in which investors trade securities among themselves after their original issuance; most day-to-day trading (e.g., on a stock exchange) happens here. See Chapter~\chnum{markets}.
+\item[\textbf{Secondary market}]\index{secondary market} The market in which investors trade securities among themselves after their original issuance; most day-to-day trading, on a stock exchange for instance, happens here. See Chapter~\chnum{markets}.
 
 \item[\textbf{Sharpe ratio}]\index{Sharpe ratio} A portfolio's average excess return (over the risk-free rate) divided by the standard deviation of that return; the standard measure of return earned per unit of risk taken. See Chapters~\chnum{portfolio} and \chnum{algotrading}.
 
@@ -285,15 +297,15 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{Short position (short selling)}]\index{short selling} Selling a borrowed asset now with the obligation to return an equivalent asset later, a bet that the price will fall. See Chapter~\chnum{markets}.
 
-\item[\textbf{SIP (Securities Information Processor)}]\index{Securities Information Processor (SIP)} The consolidated feed that aggregates quotes from every US equity exchange into the single published NBBO; because it must collect and synchronize those quotes first, it is structurally slower than any individual exchange's own direct feed, which is what makes latency arbitrage against it possible. See Chapter~\chnum{hft}.
+\item[\textbf{SIP (Securities Information Processor)}]\index{Securities Information Processor (SIP)} The consolidated feed that aggregates quotes from every U.S. equity exchange into the single published NBBO; because it must collect and synchronize those quotes first, it is structurally slower than any individual exchange's own direct feed, which is what makes latency arbitrage against it possible. See Chapter~\chnum{hft}.
 
-\item[\textbf{Slippage}]\index{slippage} The difference between the price a trader expected when deciding to trade and the price actually achieved once the order executes. See Chapter~\chnum{algotrading}.
-
-\item[\textbf{SR 11-7 and SR 26-2}]\index{SR 11-7}\index{SR 26-2} U.S. supervisory guidance on model risk management. SR 11-7 (Federal Reserve and OCC, 2011) built it on conceptual soundness, ongoing monitoring, and outcomes analysis, backed by independent validation; on 17 April 2026 it was superseded by SR 26-2 (OCC Bulletin 2026-13), issued jointly with the FDIC, which keeps those pillars, scales validation to a model's risk, and leaves generative and agentic AI outside its scope. See Chapters~\chnum{marketrisk} and~\chnum{xai}.
+\item[\textbf{SR 11-7 and SR 26-2}]\index{SR 11-7}\index{SR 26-2} U.S. supervisory guidance on model risk management. SR 11-7, issued jointly in 2011 by the Federal Reserve and the Office of the Comptroller of the Currency (OCC), requires models to be validated independently of the people who build them and names three core elements of validation: evaluation of conceptual soundness, ongoing monitoring, and outcomes analysis. On April 17, 2026, it was superseded by SR 26-2 (OCC Bulletin 2026-13), issued jointly with the Federal Deposit Insurance Corporation, which keeps those three core elements, scales the intensity of validation to a model's risk, and leaves generative and agentic AI outside its scope. See Chapters~\chnum{marketrisk} and~\chnum{xai}.
 
 \item[\textbf{Stationarity}]\index{stationarity} A time series property in which the statistical characteristics (mean, variance, autocorrelation) do not change over time; many forecasting models require stationarity, or a transformation (such as differencing) to achieve it. See Chapter~\chnum{timeseries}.
 
 \item[\textbf{Stock (equity)}]\index{equity security} A security representing fractional ownership of a company, entitling the holder to a proportional share of its residual value and (usually) a vote in corporate matters; also called equity, as opposed to debt. See Chapter~\chnum{markets}.
+
+\item[\textbf{Stock split}]\index{price adjustment for corporate actions} A corporate action that divides each share into several (two in a 2-for-1 split), cutting the price in the same proportion without changing the holder's wealth. An adjusted price series multiplies the earlier prices by the split ratio so that returns are unaffected. See Chapter~\chnum{python}.
 
 \item[\textbf{Stress testing}]\index{stress testing} Evaluating how a portfolio, model, or institution would perform under an extreme but plausible adverse scenario, rather than relying solely on statistical measures estimated from typical historical data. See Chapter~\chnum{marketrisk}.
 
@@ -303,11 +315,11 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{Survivorship bias}]\index{survivorship bias} The distortion introduced by analyzing only entities (companies, funds, strategies) that still exist today, silently excluding the failures that were removed along the way. See Chapters~\chnum{intro} and \chnum{algotrading}.
 
-\item[\textbf{Systematic risk (and idiosyncratic risk)}]\index{systematic risk}\index{idiosyncratic risk} Systematic risk is the portion of an asset's risk driven by broad market-wide factors and cannot be diversified away; idiosyncratic risk is asset-specific and shrinks toward zero as a portfolio is diversified. This distinction is what CAPM's beta measures and diversification exploits. See Chapter~\chnum{portfolio}.
-
-\item[\textbf{10-K filing}]\index{10-K filing} A U.S. public company's annual report filed with the SEC, containing audited financial statements alongside extensive qualitative disclosure, including a risk-factors section; a primary real-world source of the text financial NLP methods are applied to. See Chapter~\chnum{nlp}.
+\item[\textbf{Systematic risk (and idiosyncratic risk)}]\index{systematic risk}\index{idiosyncratic risk} Systematic risk is the portion of an asset's risk driven by broad economic factors and cannot be diversified away; idiosyncratic risk is specific to one company or industry and shrinks toward zero as a portfolio is diversified. Because diversification removes idiosyncratic risk at little cost, it is systematic risk that the risk--return trade-off rewards, and systematic risk that CAPM's beta measures. See Chapters~\chnum{intro} and~\chnum{portfolio}.
 
 \item[\textbf{Telematics}]\index{telematics} Driving-behavior data (mileage, speed, time of day, harsh braking) collected by a device or phone app and used to price usage-based auto insurance on observed behavior rather than demographic proxies. See Chapter~\chnum{insurance}.
+
+\item[\textbf{10-K filing}]\index{10-K filing} A U.S. public company's annual report filed with the Securities and Exchange Commission (SEC), containing audited financial statements alongside extensive qualitative disclosure, including a risk-factors section; a primary real-world source of the text that financial natural language processing methods are applied to. See Chapter~\chnum{nlp}.
 
 \item[\textbf{Terminal value}]\index{terminal value} The estimated value of all cash flows beyond an explicit forecast horizon, typically the largest single component of a discounted-cash-flow valuation. See Chapter~\chnum{valuation}.
 
@@ -315,15 +327,15 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{Tick size}]\index{tick size} The minimum allowed price increment a security can move by on an exchange. See Chapter~\chnum{hft}.
 
-\item[\textbf{Transition risk}]\index{transition risk (climate)} The financial impact on a company or portfolio of the policy, technology, and consumer-preference shifts associated with a transition to a lower-carbon economy, as distinct from physical climate risk. See Chapter~\chnum{marketrisk}.
+\item[\textbf{Transition risk}]\index{transition risk (climate)} The damage done to a company, a portfolio, or a loan book by the move to a lower-carbon economy: carbon prices, emissions regulation, cheaper clean technology, and shifting customer preferences can erode the profitability of carbon-intensive borrowers and strand the assets that secure their loans. It is distinct from physical climate risk, the damage done by the climate itself. See Chapter~\chnum{creditrisk}.
 
 \item[\textbf{TWAP / VWAP}]\index{TWAP (time-weighted average price)}\index{VWAP (volume-weighted average price)} Time-Weighted and Volume-Weighted Average Price; two common execution benchmarks (and the algorithms designed to track them) that split a large order into smaller pieces over time, either evenly (TWAP) or in proportion to expected trading volume (VWAP). See Chapter~\chnum{algotrading}.
 
-\item[\textbf{Underlying (asset)}]\index{underlying asset} The asset a derivative contract's value is based on, e.g., the stock an option gives the right to buy or sell. See Chapters~\chnum{markets} and \chnum{valuation}.
+\item[\textbf{Underlying (asset)}]\index{underlying asset} The asset a derivative contract's value is based on, such as the stock an option gives the right to buy or sell. See Chapters~\chnum{markets} and \chnum{valuation}.
 
-\item[\textbf{Underwriting}]\index{underwriting} The process of evaluating and pricing the risk of extending credit or issuing insurance, historically performed by a human underwriter and increasingly informed by statistical scoring models. See Chapters~\chnum{markets}, \chnum{creditrisk}, and \chnum{insurance}.
+\item[\textbf{Underwriting}]\index{underwriting} The term has two senses. In lending and insurance, it is the process of evaluating and pricing the risk of extending credit or issuing a policy, historically performed by a human underwriter and increasingly informed by statistical scoring models (Chapters~\chnum{creditrisk} and \chnum{insurance}). In securities markets, it is an investment bank's service of helping an issuer sell new stocks or bonds in the primary market, for a fee (Chapter~\chnum{markets}).
 
-\item[\textbf{Unit root}]\index{unit root} A property of a non-stationary time series in which shocks have a permanent rather than temporary effect; tested for directly (e.g., with the Augmented Dickey-Fuller test) before fitting many time-series models. See Chapter~\chnum{timeseries}.
+\item[\textbf{Unit root}]\index{unit root} A property of a non-stationary time series in which shocks have a permanent rather than temporary effect; tested for directly (with the augmented Dickey--Fuller test, for instance) before fitting many time-series models. See Chapter~\chnum{timeseries}.
 
 \item[\textbf{VaR (Value at Risk)}]\index{Value at Risk (VaR)} A single dollar (or percentage) figure summarizing the loss a portfolio is not expected to exceed over a given time horizon at a given confidence level. See Chapter~\chnum{marketrisk}.
 
@@ -331,13 +343,13 @@ This glossary is a quick-reference point, not a substitute for the chapter that 
 
 \item[\textbf{Volatility clustering}]\index{volatility clustering} The empirical tendency for periods of high volatility to be followed by more high volatility, and calm periods to be followed by more calm, rather than volatility being independent from one period to the next. See Chapter~\chnum{timeseries}.
 
-\item[\textbf{WACC (Weighted Average Cost of Capital)}]\index{weighted average cost of capital (WACC)} A company's blended cost of financing, combining the cost of debt and the cost of equity in proportion to how much of each the company uses; the standard discount rate for valuing a firm's overall cash flows. See Chapter~\chnum{statements}.
+\item[\textbf{WACC (Weighted Average Cost of Capital)}]\index{weighted average cost of capital (WACC)} A company's blended cost of financing, combining the cost of debt and the cost of equity in proportion to how much of each the company uses; the standard discount rate for valuing a firm's overall cash flows. See Chapters~\chnum{statements} and \chnum{valuation}.
 
-\item[\textbf{Walk-forward validation}]\index{walk-forward validation} A time-series-appropriate alternative to a random train-test split, in which a model is repeatedly trained on data only up to a point in time and tested on the period immediately following, mimicking how the model would actually have been used in real time; essential for avoiding look-ahead bias in trading-signal backtests. See Chapters~\chnum{timeseries} and \chnum{algotrading}.
+\item[\textbf{Walk-forward validation}]\index{walk-forward validation} A time-series-appropriate alternative to a random train-test split, in which a model is trained on data up to a date, tested on the period that follows, and then rolled forward, mimicking how the model would actually have been used in real time. A random split would let the model train on observations dated after some of those it is tested on, so walk-forward validation is essential for avoiding look-ahead bias in trading-signal backtests. See Chapters~\chnum{intro}, \chnum{timeseries}, and~\chnum{algotrading}.
 
 \item[\textbf{Working capital}]\index{working capital} Current assets minus current liabilities; a measure of a company's short-term liquidity and ability to fund its day-to-day operations. See Chapter~\chnum{statements}.
 
-\item[\textbf{Yield}]\index{yield} The return an investor earns on a bond if held to maturity, accounting for both coupon payments and any difference between the purchase price and face value. See Chapter~\chnum{valuation}.
+\item[\textbf{Yield}]\index{yield} The return an investor earns on a bond held to maturity if every payment is made as promised (strictly, the yield to maturity), accounting for both coupon payments and any difference between the purchase price and face value. See Chapter~\chnum{valuation}.
 
 \item[\textbf{Yield curve}]\index{yield curve} A plot of yields against maturity for otherwise-comparable bonds (typically government bonds), whose shape (upward-sloping, flat, inverted) is widely watched as a signal about market expectations for future interest rates and growth. See Chapters~\chnum{valuation} and \chnum{timeseries}.
 

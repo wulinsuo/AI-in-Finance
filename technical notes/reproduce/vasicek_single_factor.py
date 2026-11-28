@@ -91,6 +91,8 @@ check("sqrt(0.20) N^-1(0.99)", math.sqrt(rho) * norm.ppf(alpha), 1.0404, dp=4)
 arg_s = (norm.ppf(PDs) + math.sqrt(rho) * norm.ppf(alpha)) / math.sqrt(1 - rho)
 check("stressed argument of N", arg_s, -0.4077, dp=4)
 check("stressed WCDR(0.99), percent", 100 * wcdr(PDs, rho, alpha), 34.17, dp=2)
+check("stressed capital, LGD 60%, dollars", 0.60 * (wcdr(PDs, rho, alpha) - PDs) * EAD, 15704, dp=0)
+check("stressed capital, LGD 70%, dollars", 0.70 * (wcdr(PDs, rho, alpha) - PDs) * EAD, 18321, dp=0)
 
 # Remark: a useful check
 check("F_L(17.37%) with PD=3%, rho=0.20", F_L(0.1737, PD, rho), 0.9900, dp=4)

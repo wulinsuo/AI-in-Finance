@@ -109,3 +109,6 @@ reviews/
 
 # Python bytecode caches
 __pycache__/
+
+# Work records (internal; they describe the private Chinese edition). Never publish.
+records/
