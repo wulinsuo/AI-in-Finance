@@ -32,7 +32,7 @@ The chapter follows the order in which an analyst works through a new series: es
 
 \section{Foundations of Time Series}
 
-Financial series violate the independence that most models in earlier chapters assumed, and this part develops the vocabulary for saying how.
+Financial series violate the independence that most models in earlier chapters assumed, and this section develops the vocabulary for saying how.
 
 \subsection{Why Time Series Analysis Matters in Finance}\index{time series!in finance}
 
@@ -134,7 +134,7 @@ Even the largest autocorrelation in the running example is therefore not statist
 
 \section{Forecasting Models}
 
-This part builds the classical forecasting families in order, from a single autoregressive term to the full ARIMA specification.
+This section builds the classical forecasting families in order, from a single autoregressive term to the full ARIMA specification.
 
 \weheading{\subsection}{ar1-fit-forecast}{Fitting and Forecasting an AR(1) Model}
 \label{sec:ar1-example}\index{autoregressive (AR) model!AR(1) fit and forecast}
@@ -144,7 +144,7 @@ This section works through the lifecycle of a small time series model: fitting i
 \label{eq:timeseries-ar1}
 X_t = c + \phi X_{t-1} + \varepsilon_t, \qquad \varepsilon_t \sim \text{white noise}(0, \sigma^2).
 \end{equation}
-The process is stationary if and only if $|\phi| < 1$, in which case its theoretical autocorrelation decays geometrically, $\rho_k = \phi^k$, and its long-run (unconditional) mean is $c/(1-\phi)$.
+The process is stationary if and only if $|\phi| < 1$. Its mean $\mu$ is then the same in every period, so taking expectations of both sides of Equation~\eqref{eq:timeseries-ar1} gives $\mu = c + \phi\mu$, and the long-run (unconditional) mean is $\mu = c/(1-\phi)$. Substituting $c = \mu(1-\phi)$ writes the model in deviations from that mean, $X_t - \mu = \phi(X_{t-1} - \mu) + \varepsilon_t$; multiplying both sides by $X_{t-k} - \mu$ and taking expectations gives $\gamma_k = \phi\gamma_{k-1}$ for $k \ge 1$, since $\varepsilon_t$ is uncorrelated with every earlier value of the series, so the theoretical autocorrelation decays geometrically, $\rho_k = \gamma_k/\gamma_0 = \phi^k$.
 
 The data are the running series introduced in Section~\ref{sec:adf-test}, the eight monthly interest-rate deviations of Table~\ref{tab:ar1_data}.
 
@@ -173,7 +173,7 @@ Section~\chnum{ml}.2.2 built the standard-error, $t$-statistic, $p$-value, and c
 \begin{equation*}
 SE(\hat\phi) = \sqrt{\frac{\hat\sigma^2}{\sum_t (X_{t-1}-\bar X_{\text{lag}})^2}} \approx 0.259, \qquad \hat\sigma^2 = \frac{\text{SSR}}{n-2} \approx 1.187, \qquad t = \frac{\hat\phi}{SE(\hat\phi)} = \frac{0.71}{0.259} \approx 2.74,
 \end{equation*}
-where SSR $= 5.935$ is the sum of squared residuals from the fitted line and $17.714$ is the sum of squares computed above, so $\hat\sigma^2 = 5.935/5$ and $SE(\hat\phi) = \sqrt{1.187/17.714}$. Under the null hypothesis $H_0: \phi = 0$ (this month's deviation carries no information about next month's), this $t$-statistic follows, approximately, a $t$-distribution with $5$ degrees of freedom\index{hypothesis testing!t-statistic} (the textbook result is exact only for a regressor fixed in advance, not for the series' own past value) and gives $p \approx 0.041$: by the conventional $5\%$ threshold, $\hat\phi = 0.71$ is barely significant, modest evidence of persistence. The corresponding $95\%$ confidence interval,
+where the sum of squared residuals (SSR) from the fitted line is $5.935$ and $17.714$ is the sum of squares computed above, so $\hat\sigma^2 = 5.935/5$ and $SE(\hat\phi) = \sqrt{1.187/17.714}$. Under the null hypothesis $H_0: \phi = 0$ (this month's deviation carries no information about next month's), this $t$-statistic follows, approximately, a $t$-distribution with $5$ degrees of freedom\index{hypothesis testing!t-statistic} (the textbook result is exact only for a regressor fixed in advance, not for the series' own past value) and gives $p \approx 0.041$: by the conventional $5\%$ threshold, $\hat\phi = 0.71$ is barely significant, modest evidence of persistence. The corresponding $95\%$ confidence interval,
 \begin{equation*}
 \hat\phi \pm t^*_{0.975,\,5}\cdot SE(\hat\phi) = 0.71 \pm 2.571 \times 0.259 \approx (0.04,\ 1.38),
 \end{equation*}
@@ -204,7 +204,7 @@ Forecast $\hat X_{8+h}$ & 4.03 & 4.06 & 4.07 & 4.09 & 4.11 \\
 
 Two features of Table~\ref{tab:multistep} illustrate general properties of stationary autoregressive forecasts. First, the forecasts converge toward the long-run mean\index{mean reversion} of $\hat c/(1-\hat\phi) \approx 4.11$ as the horizon grows; a stationary model's best guess about the distant future is its unconditional mean, since the effect of the current distance from that mean shrinks geometrically, by a factor of $\hat\phi$ each period.
 
-Second, the uncertainty around these forecasts also grows with the horizon\index{forecast horizon!uncertainty growth} but, unlike a random walk, does not grow without bound: the variance of the $h$-step forecast, treating $\hat\phi$ as the true coefficient, is $\sum_{j=0}^{h-1} \hat\phi^{2j}$ times the one-step forecast variance and so converges to $1/(1-\hat\phi^2) \approx 2.01$ times it as $h \to \infty$, rather than growing linearly with $h$ as it would for a random walk. This quantifies the warning in this chapter's challenges section that longer-horizon forecasts are less reliable, showing how much less reliable they are and why, for a mean-reverting series, the unreliability levels off.
+Second, the uncertainty around these forecasts also grows with the horizon\index{forecast horizon!uncertainty growth} but, unlike a random walk, does not grow without bound: treating $\hat\phi$ as the true coefficient, iterating the deviation form of Section~\ref{sec:ar1-example} $h$ times leaves the forecast error $X_{8+h} - \hat X_{8+h} = \varepsilon_{8+h} + \hat\phi\,\varepsilon_{8+h-1} + \cdots + \hat\phi^{h-1}\varepsilon_{9}$, a sum of $h$ uncorrelated shocks. Its variance is therefore $\sum_{j=0}^{h-1} \hat\phi^{2j}$ times the one-step forecast variance $\sigma^2$, and this geometric sum converges to $1/(1-\hat\phi^2) \approx 2.01$ as $h \to \infty$, rather than growing linearly with $h$ as it would for a random walk. This quantifies the warning in this chapter's challenges section that longer-horizon forecasts are less reliable, showing how much less reliable they are and why, for a mean-reverting series, the unreliability levels off.
 
 \subsection{Diagnosing the Fit: The Ljung--Box Test and Choosing Between AR(1) and AR(2)}\index{Ljung--Box test}
 \label{sec:ljung-box}
@@ -280,7 +280,7 @@ since returns (a $d=1$ difference of log prices) are already close to stationary
 
 The MA($q$) autocorrelation structure is the mirror image of the AR($p$) one, and this
 contrast is what makes the ACF and the \textbf{partial autocorrelation function} (PACF)\index{partial autocorrelation function (PACF)} useful diagnostics together; the PACF at lag $k$ measures the correlation between $X_t$ and $X_{t-k}$ after removing the influence of the intervening lags. For an MA(1) process $X_t = \mu + \varepsilon_t + \theta \varepsilon_{t-1}$,
-the theoretical autocorrelation is $\rho_1 = \theta/(1+\theta^2)$ and $\rho_k=0$ for every lag $k>1$; for $\theta=0.6$, this gives $\rho_1 = 0.6/(1+0.6^2) = 0.6/1.36 \approx 0.441$ and
+the variance is $(1+\theta^2)\sigma^2$ and, because $X_t$ and $X_{t-1}$ share only the shock $\varepsilon_{t-1}$, the lag-1 autocovariance is $\theta\sigma^2$, so the theoretical autocorrelation is $\rho_1 = \theta/(1+\theta^2)$; observations two or more periods apart share no shock, so $\rho_k=0$ for every lag $k>1$. For $\theta=0.6$, this gives $\rho_1 = 0.6/(1+0.6^2) = 0.6/1.36 \approx 0.441$ and
 then an abrupt drop to zero at lag 2, in sharp contrast to the AR(1) correlogram in Figure~\ref{fig:acf}, whose autocorrelations decay gradually across every lag
 rather than cutting off sharply. This is the basis of the Box--Jenkins identification rule: a correlogram (ACF) that cuts off sharply after lag $q$ suggests an
 MA($q$) model, while a partial autocorrelation function that cuts off sharply after lag $p$ suggests an AR($p$) model; a series where both decay gradually
@@ -325,11 +325,11 @@ Partial autocorrelations, lags 1, 2, 3 & $0.988,\ -0.088,\ 0.053$ & $0.099,\ -0.
 
 \textbf{Correlogram and identification.} The 95\% band is now $\pm 1.96/\sqrt{408} = \pm 0.097$, seven times narrower than the $\pm 0.693$ of Section~\ref{sec:acf-section}. The level's autocorrelations decay so slowly that they are still $0.910$ at lag 6, the signature of a series at or near a unit root\index{unit root}. Its partial autocorrelations\index{partial autocorrelation function (PACF)}, by contrast, cut off after the first lag: $0.988$ at lag 1, then $-0.088$, $0.053$, and $-0.092$ at lags 2 to 4, all inside the band. By the Box--Jenkins rule of the ARIMA section this identifies an AR(1). The monthly changes look much closer to white noise: their first autocorrelation, $0.099$ (which is also the first partial autocorrelation), and second partial autocorrelation, $-0.101$, sit just outside the band and everything else inside it, a little short-run structure, statistically detectable but too weak to forecast next month's change with any precision.
 
-\textbf{The AR(1) fit.} Fitting the AR(1) to the level by OLS, as in Section~\ref{sec:ar1-example}, gives $\hat c = 0.048$, $\hat\phi = 0.986$, and $SE(\hat\phi) = 0.0065$, with $R^2 = 0.983$. The standard error is forty times smaller than the $0.259$ of the eight-point fit, and the naive 95\% interval, $0.986 \pm 1.96 \times 0.0065 = (0.973,\ 0.999)$, appears to exclude a unit root. It does not, and this is the trap the Dickey--Fuller test exists to avoid: $(\hat\phi - 1)/SE(\hat\phi) = -2.158$ is the Dickey--Fuller statistic itself, and under a unit root it must be compared with $-2.87$, not with $-1.96$. Read as a stationary model, the fit implies a half-life of $\ln 0.5/\ln 0.986 \approx 49$ months for a shock to the yield, another way of saying that 34 years of monthly data cannot distinguish very slow mean reversion from none. The high $R^2$ is equally uninformative, since it mostly records that this month's yield is close to last month's. On the eight-point series these diagnostics could not reach a conclusion for lack of data; on the Treasury series they reach conclusions the data can support.
+\textbf{The AR(1) fit.} Fitting the AR(1) to the level by OLS, as in Section~\ref{sec:ar1-example}, gives $\hat c = 0.048$, $\hat\phi = 0.986$, and $SE(\hat\phi) = 0.0065$, with $R^2 = 0.983$. The standard error is forty times smaller than the $0.259$ of the eight-point fit, and the naive 95\% interval, $0.986 \pm 1.96 \times 0.0065 = (0.973,\ 0.999)$, appears to exclude a unit root. It does not, and this is the trap the Dickey--Fuller test exists to avoid: $(\hat\phi - 1)/SE(\hat\phi) = -2.158$ is the Dickey--Fuller statistic itself, and under a unit root it must be compared with $-2.87$, not with $-1.96$. Read as a stationary model, the fit implies a half-life of $\ln 0.5/\ln 0.986 \approx 49$ months for a shock to the yield (a deviation from the long-run mean shrinks by the factor $\hat\phi$ each month, so it halves after the $h$ months that solve $\hat\phi^h = 0.5$), another way of saying that 34 years of monthly data cannot distinguish very slow mean reversion from none. The high $R^2$ is equally uninformative, since it mostly records that this month's yield is close to last month's. On the eight-point series these diagnostics could not reach a conclusion for lack of data; on the Treasury series they reach conclusions the data can support.
 
 \section{Multivariate Methods}
 
-One series is rarely the whole story; this part models several jointly, and extracts the few factors that drive them.
+One series is rarely the whole story; this section models several jointly, and extracts the few factors that drive them.
 
 \subsection{Cointegration and Pairs Trading}\index{cointegration!pairs trading}
 \label{sec:cointegration}
@@ -399,7 +399,7 @@ Second, its response does not fade alongside the interest rate's: it rises furth
 
 Both series eventually decay toward zero, which the individual coefficients alone do not guarantee; it depends on the stability of the whole coefficient matrix
 $$A = \begin{bmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{bmatrix}$$
-jointly. The multivariate generalization of the univariate AR(1) stationarity condition $|\phi|<1$ is that every eigenvalue of $A$ must lie strictly inside the unit circle\index{vector autoregression (VAR)!stability}. For this system the eigenvalues are the roots of $\lambda^2 - (a_{11}+a_{22})\lambda + (a_{11}a_{22} - a_{12}a_{21}) = \lambda^2 - 1.3\lambda + 0.40 = 0$, namely $0.5$ and $0.8$, both below $1$ in absolute value, so the impulse response must decay to zero rather than explode, as the values $0.6, 0.38, 0.254, 0.178$ for $X$ and $0.1, 0.13, 0.129, 0.116$ for $Y$ suggested.
+jointly. The multivariate generalization of the univariate AR(1) stationarity condition $|\phi|<1$ is that every eigenvalue of $A$ must lie strictly inside the unit circle\index{vector autoregression (VAR)!stability}: the response $h$ periods after the shock is $(X_h, Y_h)^\top = A^h (X_0, Y_0)^\top$, and $A^h$ shrinks to zero as $h$ grows if and only if every eigenvalue of $A$ has absolute value below 1. For this system the eigenvalues are the roots of $\lambda^2 - (a_{11}+a_{22})\lambda + (a_{11}a_{22} - a_{12}a_{21}) = \lambda^2 - 1.3\lambda + 0.40 = 0$, namely $0.5$ and $0.8$, both below $1$ in absolute value, so the impulse response must decay to zero rather than explode, as the values $0.6, 0.38, 0.254, 0.178$ for $X$ and $0.1, 0.13, 0.129, 0.116$ for $Y$ suggested.
 
 A VAR fitted to non-stationary series (interest-rate levels rather than changes, say) can easily have an eigenvalue at or near 1, and then any impulse response or multi-step forecast built from it, however precisely computed, describes shocks that never die out, or that grow without bound if an eigenvalue exceeds 1, rather than the decaying response of a stable system. This is the multivariate version of the unit-root problem the Dickey--Fuller test detects in a single series, and it is why a VAR, like an ARIMA model, is normally fit to differenced or otherwise stationary series. Cointegrated series (Section~\ref{sec:cointegration}) are the exception: differencing them discards the long-run relationship that ties them together, so they are modeled with a \textbf{vector error-correction model} (VECM)\index{vector error-correction model (VECM)}, a VAR in differences with an added term that pulls the series back toward their cointegrating relationship whenever they drift away from it.
 
@@ -486,7 +486,7 @@ The \textbf{GARCH(1,1) model}\index{GARCH model}, the most widely used GARCH spe
 \label{eq:timeseries-garch}
 \sigma_t^2 = \omega + \alpha\, \varepsilon_{t-1}^2 + \beta\, \sigma_{t-1}^2, \qquad \omega > 0,\ \alpha, \beta \ge 0,\ \alpha+\beta < 1.
 \end{equation}
-The condition $\alpha + \beta < 1$ ensures the process is stationary, with a well-defined long-run variance $\omega / (1-\alpha-\beta)$ that the forecast reverts to over time; $\alpha + \beta$ close to 1, a common finding in financial data, means volatility shocks die out slowly, which is what volatility clustering looks like.
+The condition $\alpha + \beta < 1$ ensures the process is weakly stationary, with a finite long-run variance $\bar\sigma^2$ that the forecast reverts to over time. In a stationary process the unconditional variance $\bar\sigma^2 = \mathbb{E}[\varepsilon_t^2]$ is the same in every period and equals $\mathbb{E}[\sigma_t^2]$, the average of the conditional variances, so taking unconditional expectations of both sides of Equation~\eqref{eq:timeseries-garch} gives $\bar\sigma^2 = \omega + (\alpha+\beta)\bar\sigma^2$, or $\bar\sigma^2 = \omega/(1-\alpha-\beta)$. Taking expectations conditional on the information at date $t$ instead gives the forecast recursion $\mathbb{E}_t[\sigma_{t+h}^2] = \omega + (\alpha+\beta)\,\mathbb{E}_t[\sigma_{t+h-1}^2]$ for $h \ge 2$, so the expected gap between a future variance and $\bar\sigma^2$ shrinks by the factor $\alpha+\beta$ each period, and $\alpha + \beta$ close to 1, a common finding in financial data, means volatility shocks die out slowly, which is what volatility clustering looks like.
 
 To make the recursion concrete, reuse the four AssetA returns\index{GARCH model!GARCH(1,1) recursion} from Chapter~\chnum{python},
 $$r = (0.0200, -0.0098, 0.0297, -0.0096),$$
@@ -541,7 +541,7 @@ Deriving the update equations is beyond the scope of this chapter, but the idea 
 
 \section{Validation and Accuracy}
 
-Time order makes the standard validation split invalid, so this part replaces it and asks what a forecast should be scored against.
+Time order makes the standard validation split invalid, so this section replaces it and asks what a forecast should be scored against.
 
 \subsection{Walk-Forward Validation for Time Series}\index{walk-forward validation}\index{cross-validation!time-series}
 
@@ -582,8 +582,8 @@ A small worked comparison shows why this benchmark matters. Suppose a walk-forwa
 \begin{align*}
 \text{RMSE}_{\text{model}} &= \sqrt{\frac{1^2 + (-1)^2 + 1^2 + 1^2 + (-1)^2}{5}} = 1.00, \\
 \text{RMSE}_{\text{naive}} &= \sqrt{\frac{2^2 + 2^2 + (-4)^2 + 7^2 + (-4)^2}{5}} = 4.22, \\
-\text{MAPE}_{\text{model}} &= \frac{100\%}{5}\left(\frac{1}{100} + \frac{1}{102} + \frac{1}{98} + \frac{1}{105} + \frac{1}{101}\right) = 0.99\%, \\
-\text{MAPE}_{\text{naive}} &= \frac{100\%}{5}\left(\frac{2}{100} + \frac{2}{102} + \frac{4}{98} + \frac{7}{105} + \frac{4}{101}\right) = 3.73\%.
+\text{MAPE}_{\text{model}} &= \frac{100\%}{5} \times \left(\frac{1}{100} + \frac{1}{102} + \frac{1}{98} + \frac{1}{105} + \frac{1}{101}\right) = 0.99\%, \\
+\text{MAPE}_{\text{naive}} &= \frac{100\%}{5} \times \left(\frac{2}{100} + \frac{2}{102} + \frac{4}{98} + \frac{7}{105} + \frac{4}{101}\right) = 3.73\%.
 \end{align*}
 The fitted model beats the naive benchmark by a wide margin, roughly a fourfold reduction in both metrics. That is encouraging, but five forecasts are far too few to show the model captures exploitable structure rather than luck. Whether one forecast's loss is significantly smaller than another's is what the \textbf{Diebold--Mariano test}\index{Diebold--Mariano test} formally assesses: it treats the period-by-period difference between the two models' losses as a series and tests whether its mean is zero, and with five such differences it has very little power. A long walk-forward history is what turns a gap like this into evidence. Had the two RMSE values been close, say $4.22$ versus $4.05$, the conclusion would be different: the model's complexity buys almost nothing over repeating the last value, and a practitioner should ask whether it is worth the estimation risk and maintenance cost.
 
@@ -645,7 +645,7 @@ The first step is always to test stationarity (Section~\ref{sec:adf-test}), sinc
 
 Next, the ACF and PACF guide the choice of candidate orders, following the Box--Jenkins logic of the ARIMA section. Several candidates are fit and compared by information criteria (in-sample) and, more importantly, walk-forward validation (out-of-sample), scored by RMSE or MAPE and benchmarked against a naive forecast.
 
-Only a model that beats its benchmark walk-forward is deployed, and monitoring continues: the feedback arrow to the stationarity test reflects regime changes and structural breaks, which may require a model to be re-identified, not just re-fit, as data arrive.
+Only a model that beats its benchmark walk-forward is deployed, and monitoring continues: the feedback arrow to the stationarity test reflects regime changes and structural breaks, which may require a model to be re-identified, not just refit, as data arrive.
 
 The workflow applies to the single-series models (AR, ARIMA, GARCH) and the multi-series extensions (cointegration, VAR) alike; the multivariate case checks stationarity and lag orders for a whole system jointly.
 
@@ -674,7 +674,7 @@ The exercises span the chapter's tools, from fitting and forecasting an AR(1) se
     \item Using the data in Table~\ref{tab:ar1_data}, verify by hand that the sample mean is $\bar X = 6.25$ and that $\hat\rho_1 = 0.50$.
     \item Add a ninth observation, $X_9 = 3.0$, to Table~\ref{tab:ar1_data}, refit the AR(1) model, and compare the new $\hat\phi$ and one-step-ahead forecast $\hat X_{10}$ to the values computed in the chapter.
     \item Using the GARCH(1,1) recursion in Table~\ref{tab:garch_recursion}, compute $\sigma_6^2$ if a fifth AssetA return of $r_5 = 0.035$ were observed.
-    \item Explain why $\alpha + \beta < 1$ is required for a GARCH(1,1) process to be stationary, and describe what would happen to the variance forecast if $\alpha + \beta = 1$ exactly.
+    \item Explain why $\alpha + \beta < 1$ is required for a GARCH(1,1) process to be weakly stationary, and use the forecast recursion of Section~\ref{sec:garch} to describe what would happen to the variance forecast if $\alpha + \beta = 1$ exactly.
     \item Describe a concrete scenario in which $k$-fold cross-validation, as used in Chapter~\chnum{ml}, would give a misleadingly optimistic evaluation of a time series forecasting model.
     \item Discuss one reason a GARCH(1,1) model fit on five years of daily returns during a calm market might forecast volatility poorly at the onset of a financial crisis.
     \item Using the Dickey--Fuller regression in Section~\ref{sec:adf-test}, explain why $\hat\delta = \hat\phi - 1$, and verify this relationship numerically using the AR(1) coefficient computed in Section~\ref{sec:ar1-example}.

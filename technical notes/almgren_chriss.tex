@@ -238,7 +238,7 @@ This is the execution-cost analog of the mean-variance efficient frontier of por
 
 Take $X=250$ shares liquidated over $N=5$ equal intervals, and measure time in intervals, so $\tau=1$ and $T=5$. Prices are in dollars: $\sigma=\$0.02$ per share per interval (a 2\% move on a \$1 reference price; for a stock at price $S_0$, $\sigma$ is the per-interval return volatility times $S_0$), $\eta=0.01$, and $\gamma$ small enough to be neglected ($\tilde\eta\approx\eta/\tau=0.01$). These are the main text's parameters. Units matter here: $\sigma$ must be quoted per unit of the same time in which $\tau$ is measured, and entering a percentage where a dollar amount is meant rescales $\lambda\sigma^2$ and so the urgency. At $\lambda=0.5$,
 \begin{equation*}
-\cosh(\tilde\kappa\tau) = 1+\frac{0.5(0.02)^2(1)}{2(0.01)} = 1.01 \;\;\Rightarrow\;\; \tilde\kappa\tau=\tilde\kappa\approx0.14130,
+\cosh(\tilde\kappa\tau) = 1+\frac{0.5 \times (0.02)^2 \times 1}{2 \times 0.01} = 1.01 \;\;\Rightarrow\;\; \tilde\kappa\tau=\tilde\kappa\approx0.14130,
 \end{equation*}
 and Equation~\eqref{eq:trajectory} gives the trajectory in Table~\ref{tab:traj}.
 

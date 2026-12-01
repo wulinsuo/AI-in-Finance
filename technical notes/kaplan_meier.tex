@@ -174,7 +174,7 @@ $30$ & $3$  & $1$ & $0.6667$ & $0.3600$ & $0.16667$ \\
 
 The risk set falls from $n_1=10$ to $n_4=3$ as accounts either default or are censored (at months $8$, $18$, and $24$) and leave observation; the tie at month $30$ (one default, one censoring) is handled exactly as Theorem~\ref{thm:factorization}'s proof specifies, the censored account still counts toward $n_4=3$ but is removed from the risk set immediately afterward, leaving only the account censored at month $36$ still under observation. By Corollary~\ref{cor:km}, $\hat S(30)=0.9\times0.75\times0.8\times0.6667\approx0.360$: an estimated $36\%$ of accounts remain default-free beyond 30 months. Applying Theorem~\ref{thm:greenwood},
 \begin{equation*}
-\widehat{\mathrm{Var}}[\hat S(30)] \approx (0.360)^2(0.01111+0.04167+0.05000+0.16667) = 0.1296(0.26944) \approx 0.0349,
+\widehat{\mathrm{Var}}[\hat S(30)] \approx (0.360)^2 \times (0.01111+0.04167+0.05000+0.16667) = 0.1296 \times 0.26944 \approx 0.0349,
 \end{equation*}
 giving a standard error of about $0.187$ and a (truncated) $95\%$ confidence interval of roughly $(0,\,0.73)$. The Greenwood term contributed by the final risk set, $n_4=3$, is more than an order of magnitude larger than the term contributed by the first, $n_1=10$ ($0.1667$ against $0.0111$), even though the two corresponding factors in $\hat S$ are of similar magnitude: this is Section~\ref{sec:variance}'s point made concrete, the point estimate $\hat S(30)=0.360$ looks numerically no less precise than $\hat S(5)=0.900$, but it is built on a risk set of only $3$ remaining accounts and carries a correspondingly much wider confidence interval, information the point estimate alone does not convey.
 

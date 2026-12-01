@@ -33,7 +33,7 @@ Later sections extend the VaR machinery in three directions: to options position
 
 \section{Measuring Market Risk}
 
-This part builds the standard measures in order of how much they say about the tail, most of them worked on the same portfolio.
+This section builds the standard measures in order of how much they say about the tail, most of them worked on the same portfolio.
 
 \subsection{Types of Financial Risk}
 \label{sec:risk-types}
@@ -91,12 +91,12 @@ The sample mean return is $\bar r = -0.32\%$ and the sample standard deviation i
 \end{equation}
 where $V$ is the portfolio's dollar value. Using $z_{0.95}=1.645$ and $z_{0.99}=2.326$ and $V=\$10{,}000{,}000$,
 \begin{equation*}
-\text{VaR}_{95\%} = -(-0.0032 - 1.645(0.00937)) \times 10{,}000{,}000 \approx \$186{,}195,
+\text{VaR}_{95\%} = -(-0.0032 - 1.645 \times 0.00937) \times 10{,}000{,}000 \approx \$186{,}195,
 \end{equation*}
 \begin{equation*}
-\text{VaR}_{99\%} = -(-0.0032 - 2.326(0.00937)) \times 10{,}000{,}000 \approx \$250{,}081.
+\text{VaR}_{99\%} = -(-0.0032 - 2.326 \times 0.00937) \times 10{,}000{,}000 \approx \$250{,}081.
 \end{equation*}
-Here, as throughout the chapter, the dollar figures are computed at full precision, with $z_{0.95}=1.6449$, $z_{0.99}=2.3263$, and $\hat\sigma=0.9374\%$; the rounded inputs displayed reproduce them to within 0.1\%.
+Here the dollar figures are computed at full precision, with $z_{0.95}=1.6449$, $z_{0.99}=2.3263$, and $\hat\sigma=0.9374\%$; the rounded inputs displayed reproduce them to within 0.1\%.
 The \textbf{historical method} makes no distributional assumption\index{Value at Risk (VaR)!historical simulation}\index{historical simulation}: it sorts the observed returns and reads the percentile from the data. Sorting the twenty returns in Table~\ref{tab:portfolio_returns} from worst to best, the second-worst return ($-2.22\%$ and $-1.55\%$ are the two worst) corresponds to the 5th percentile of a 20-observation sample, since exactly one return in twenty, 5\%, lies below it, giving
 \begin{equation*}
 \text{VaR}_{95\%}^{\text{historical}} = -(-0.0155) \times 10{,}000{,}000 = \$155{,}000.
@@ -117,10 +117,10 @@ computed there from the two assets' daily returns, and the equal weights $w = (0
 \end{equation}
 Applying this to a hypothetical \$2 million position split evenly between AssetA and AssetB\index{two-asset portfolio}, $\sqrt{w^\top \Sigma w} \approx 0.583\%$ (matching the portfolio volatility computed in Chapter~\chnum{python}), so
 \begin{equation*}
-\text{VaR}_{95\%} \approx 1.645(0.00583)(2{,}000{,}000) \approx \$19{,}182,
+\text{VaR}_{95\%} \approx 1.645 \times 0.00583 \times 2{,}000{,}000 \approx \$19{,}182,
 \end{equation*}
 \begin{equation*}
-\text{VaR}_{99\%} \approx 2.326(0.00583)(2{,}000{,}000) \approx \$27{,}130.
+\text{VaR}_{99\%} \approx 2.326 \times 0.00583 \times 2{,}000{,}000 \approx \$27{,}130.
 \end{equation*}
 This matrix formulation is what scales to real trading books with hundreds or thousands of positions: a risk system maintains the covariance matrix $\Sigma$ across positions and recomputes $w^\top \Sigma w$ whenever positions change, the pattern Chapter~\chnum{python} introduced with \texttt{weights3 @ cov3.values @ weights3}.
 
@@ -133,15 +133,15 @@ A portfolio VaR answers ``how much risk does the whole book have,'' but a risk m
 \end{equation}
 so that each asset's fractional share of total portfolio variance, $\text{Component variance}_i / (w^\top\Sigma w)$, scales the total portfolio VaR into a per-asset Component VaR that sums exactly back to the whole. Applying this to Section~\ref{sec:matrix-var}'s two-asset position, $\Sigma w = (0.000108, -0.00004)$, so
 \begin{align*}
-\text{Component variance}_A &= 0.5(0.000108) = 0.000054, \\
-\text{Component variance}_B &= 0.5(-0.00004) = -0.00002,
+\text{Component variance}_A &= 0.5 \times 0.000108 = 0.000054, \\
+\text{Component variance}_B &= 0.5 \times (-0.00004) = -0.00002,
 \end{align*}
 summing to the portfolio variance of $0.000034$ exactly as required. Scaling these fractions ($1.588$ and $-0.588$) by the total $\text{VaR}_{95\%}$ of \$19,182 gives
 \begin{equation*}
 \text{Component VaR}_A \approx \$30{,}466, \qquad \text{Component VaR}_B \approx -\$11{,}284,
 \end{equation*}
 which sum back to the \$19,182 total, as the decomposition guarantees. AssetB's component is \emph{negative}, although its standalone volatility is positive. Its strongly negative correlation with AssetA (Section~\ref{sec:stress-testing} computes $\rho\approx-0.896$) makes it a diversifier in this portfolio: adding more AssetB, holding AssetA fixed, would \emph{reduce} total risk, which the standalone volatilities could never reveal.
-That is why trading firms set and monitor risk limits with component VaR or \textbf{marginal VaR} (the change in portfolio VaR per unit increase in a position; a position's component VaR equals its size times its marginal VaR, which is why a negative component means that adding to the position lowers VaR)\index{risk limits} rather than standalone size or volatility: a position's risk contribution depends on how it interacts with the rest of the book.
+That is why trading firms set and monitor risk limits with component VaR or \textbf{marginal VaR}\index{risk limits} rather than standalone size or volatility: a position's risk contribution depends on how it interacts with the rest of the book. Marginal VaR is the change in portfolio VaR per unit increase in a position. Differentiating Equation~\eqref{eq:marketrisk-portfolio-var} with respect to $w_i$ gives $z_\alpha V (\Sigma w)_i/\sqrt{w^\top \Sigma w}$, and $w_i$ times this is the total VaR times the variance share $w_i(\Sigma w)_i/(w^\top \Sigma w)$, exactly the component VaR, so a negative component means that adding to the position lowers VaR.
 
 \subsection{Expected Shortfall: Going Beyond VaR}\index{Expected Shortfall (ES)}
 
@@ -157,10 +157,14 @@ For a continuous loss distribution it makes no difference whether this inequalit
 The parametric Expected Shortfall under normality has a closed-form expression involving the standard normal density $\phi(\cdot)$,
 \begin{equation}
 \label{eq:marketrisk-es-normal}
-\text{ES}_\alpha = \left(\hat\sigma \frac{\phi(z_\alpha)}{1-\alpha} - \bar r\right) \times V,
+\text{ES}_\alpha = \left(\hat\sigma \frac{\phi(z_\alpha)}{1-\alpha} - \bar r\right) \times V.
 \end{equation}
-which for $\alpha=95\%$ gives $\text{ES}_{95\%} \approx \$225{,}366$, larger than the parametric VaR$_{95\%}$ of \$186,195, as it must be, since ES averages over the tail rather than reporting its edge.
-ES is a \textbf{coherent risk measure}\index{coherent risk measure}, one with the four properties usually required of a sensible measure of risk (monotonicity, translation invariance, positive homogeneity, and subadditivity), and VaR is not (ES satisfies \textbf{subadditivity}\index{coherent risk measure!subadditivity}\index{Expected Shortfall (ES)!as coherent measure}, so diversification can never increase measured risk, which VaR can violate when losses are strongly skewed or heavy-tailed, as for a bond that may default). When the Basel Committee moved market-risk capital from VaR to Expected Shortfall \parencite{bcbs2016minimum}, a change taken up in this chapter's discussion of regulatory capital, its main stated reason was the other difference between the two: VaR says nothing about how large the losses beyond it are, so a book with a much fatter tail can report the same VaR. Figure~\ref{fig:var_es_tail} shows that difference: VaR marks only the boundary of the shaded loss tail, while ES averages over the entire tail beyond it.
+It follows because a standard normal $Z$ has $\mathbb{E}[Z \mid Z > z_\alpha] = \phi(z_\alpha)/(1-\alpha)$ (the integral $\int_{z_\alpha}^\infty u\,\phi(u)\,du$ equals $\phi(z_\alpha)$, since $\phi'(u) = -u\,\phi(u)$), so the average return in the tail lies $\hat\sigma\,\phi(z_\alpha)/(1-\alpha)$ below the mean. With $\phi(z_{0.95}) = 0.1031$, for $\alpha=95\%$ it gives
+\begin{equation*}
+\text{ES}_{95\%} = \left(0.00937 \times \frac{0.1031}{0.05} + 0.0032\right) \times 10{,}000{,}000 \approx \$225{,}366,
+\end{equation*}
+larger than the parametric VaR$_{95\%}$ of \$186,195, as it must be, since ES averages over the tail rather than reporting its edge.
+ES is a \textbf{coherent risk measure}\index{coherent risk measure}, one with the four properties usually required of a sensible measure of risk (monotonicity, translation invariance, positive homogeneity, and subadditivity), and VaR is not (ES satisfies \textbf{subadditivity}\index{coherent risk measure!subadditivity}\index{Expected Shortfall (ES)!as coherent measure}, so diversification can never increase measured risk, which VaR can violate when losses are strongly skewed or heavy-tailed, as for a bond that may default). A bond that defaults with probability 4\%, for example, has a 95\% VaR of zero, since it loses nothing 96\% of the time. Split the same money between two such bonds that default independently, and the probability that at least one defaults is $1 - 0.96^2 = 7.84\%$, more than 5\%, so the diversified pair has a 95\% VaR equal to the loss on one default, although each half held alone has a 95\% VaR of zero. When the Basel Committee moved market-risk capital from VaR to Expected Shortfall \parencite{bcbs2016minimum}, a change taken up in this chapter's discussion of regulatory capital, its main stated reason was the other difference between the two: VaR says nothing about how large the losses beyond it are, so a book with a much fatter tail can report the same VaR. Figure~\ref{fig:var_es_tail} shows that difference: VaR marks only the boundary of the shaded loss tail, while ES averages over the entire tail beyond it.
 
 \begin{bookfigure}[htbp]{The parametric VaR and Expected Shortfall of Table~\ref{tab:portfolio_returns}'s portfolio, illustrated against the assumed normal return distribution}{fig:var_es_tail}
     % scale + transform shape, as in Figures 6.7 and 6.10: the curve, the shaded
@@ -238,8 +242,8 @@ Every VaR method above draws on a fixed historical window and treats volatility 
 
 Recall Chapter~\chnum{timeseries}'s GARCH(1,1) recursion applied to Chapter~\chnum{python}'s four AssetA returns ($\omega=0.00002$, $\alpha=0.10$, $\beta=0.85$): the one-step-ahead forecast volatility was $1.95\%$ immediately before the large $+2.97\%$ return at $t=3$, and rose to $2.08\%$ immediately after it. Applying the parametric VaR formula of Section~\ref{sec:var} with a zero mean, as in Equation~\eqref{eq:marketrisk-portfolio-var}, and with each of these two GARCH-forecast volatilities in place of a static historical standard deviation, to a hypothetical \$10 million position gives
 \begin{align*}
-\text{VaR}_{95\%}^{\text{pre-shock}} &= 1.645(0.0195)(10{,}000{,}000) \approx \$320{,}775, \\
-\text{VaR}_{95\%}^{\text{post-shock}} &= 1.645(0.0208)(10{,}000{,}000) \approx \$342{,}160,
+\text{VaR}_{95\%}^{\text{pre-shock}} &= 1.645 \times 0.0195 \times 10{,}000{,}000 \approx \$320{,}775, \\
+\text{VaR}_{95\%}^{\text{post-shock}} &= 1.645 \times 0.0208 \times 10{,}000{,}000 \approx \$342{,}160,
 \end{align*}
 an increase of about $6.7\%$ in a single day from the updated variance forecast alone, with no change to the portfolio. Full precision ($z_{0.95}=1.64485$) gives \$320{,}746 and \$342{,}130, the values the notebook prints; the rounded $z$ is shown for readability. A VaR based on a rolling historical standard deviation would still be averaging in the calmer pre-shock returns and would understate the risk while they remained in the window, a lag that GARCH reduces by weighting recent returns more heavily.
 
@@ -248,9 +252,7 @@ an increase of about $6.7\%$ in a single day from the updated variance forecast 
 The historical method and the GARCH-based method solve different problems well: the historical method captures the shape of the return distribution, its skew and fat tails, without assuming normality, while GARCH captures how far its width currently sits above or below its long-run level.
 \textbf{Filtered historical simulation} combines the two. Each historical return $r_t$ is standardized by the GARCH volatility prevailing that day, $\eta_t = r_t/\sigma_t$, giving standardized residuals roughly free of volatility clustering if the GARCH model is well specified; VaR is read off a percentile of these residuals and rescaled by \emph{today's} GARCH forecast rather than the volatility prevailing when each return was observed.
 
-With the two forecasts already computed, $\sigma_3=1.95\%$ (pre-shock) and $\sigma_4=2.08\%$ (post-shock), a large return observed in the calmer $t=3$ regime, divided by that day's small $\sigma_t$, gives a large standardized residual, as it should, since the return was large \emph{relative to its own regime}.
-
-Chapter~\chnum{python}'s AssetA series supplies such an observation. The $+2.97\%$ return arrived while $\sigma_3 = 1.95\%$ prevailed, the calmest forecast in the whole recursion, so its standardized residual is
+Chapter~\chnum{python}'s AssetA series supplies an example. Its $+2.97\%$ return arrived while the pre-shock forecast $\sigma_3 = 1.95\%$ prevailed, the calmest forecast in the whole recursion, so dividing by that small $\sigma_3$ gives a large standardized residual, as it should, since the return was large \emph{relative to its own regime}:
 \begin{equation*}
 \eta_3 = \frac{0.0297}{0.0195} = 1.523,
 \end{equation*}
@@ -258,7 +260,7 @@ and rescaling that residual by the post-shock forecast $\sigma_4 = 2.08\%$ gives
 
 Rescaling standardized residuals by today's forecast in this way avoids both the plain historical method's problem (treating every past return as if it occurred under today's volatility) and the parametric method's (imposing normality on a shape the data may contradict). Filtered historical simulation is a practical middle ground used in production VaR systems at large trading desks, applying the same GARCH machinery across a whole return history.
 
-\subsection{Fat Tails: Student-\emph{t} VaR and Extreme Value Theory}
+\subsection{Fat Tails: Student-\texorpdfstring{$t$}{t} VaR and Extreme Value Theory}
 \label{sec:fat-tails}\index{fat tails}
 
 Filtered historical simulation lets the data's shape into the calculation; the more common fix replaces the normal distribution in the parametric formula with a heavier-tailed one. The standard choice is Student's $t$ distribution\index{Student's t distribution} with $\nu$ degrees of freedom, whose density decays like a power $|x|^{-(\nu+1)}$ rather than like the normal's $e^{-x^2/2}$, so that a five- or ten-standard-deviation day is rare but not, as under normality, effectively impossible. The smaller $\nu$, the heavier the tails; as $\nu\to\infty$ the $t$ becomes the normal.
@@ -271,7 +273,7 @@ The scaling is where errors creep in. A standard $t_\nu$ variable has variance $
 \text{VaR}_\alpha = -(\bar r - t_{\nu,\alpha}\,s)\times V, \qquad
 \text{ES}_\alpha = \left(s\,\frac{f_\nu(t_{\nu,\alpha})}{1-\alpha}\,\frac{\nu+t_{\nu,\alpha}^2}{\nu-1} - \bar r\right)\times V,
 \end{equation}
-the $t$ counterparts of Equations~\eqref{eq:marketrisk-parametric-var} and~\eqref{eq:marketrisk-es-normal}. Table~\ref{tab:t_vs_normal} compares the two models at three confidence levels.\index{Value at Risk (VaR)!parametric}
+the $t$ counterparts of Equations~\eqref{eq:marketrisk-parametric-var} and~\eqref{eq:marketrisk-es-normal}; the Expected Shortfall expression is derived in \textcite{mcneil2015quantitative}. Table~\ref{tab:t_vs_normal} compares the two models at three confidence levels.\index{Value at Risk (VaR)!parametric}
 
 \begin{booktable}[htbp]{Parametric VaR and Expected Shortfall of the \$10 million portfolio under the normal and under a Student-$t$ with $\nu=4$, both with the sample mean and standard deviation}{tab:t_vs_normal}
 \begin{tabular}{lrrrr}
@@ -287,7 +289,11 @@ Confidence & Normal VaR & Student-$t$ VaR & Normal ES & Student-$t$ ES \\
 
 Two features matter more than the individual numbers. First, fat tails do not raise every risk figure. Holding the standard deviation fixed, the $t$ puts more probability both very near the mean and very far from it, and less in the shoulders, so its 95\% VaR is \emph{lower} than the normal's; the two VaR curves cross at a confidence level of $97.47\%$, and only beyond it does the $t$ report more risk. A desk that switches to a fat-tailed model and checks only its 95\% VaR can wrongly conclude that the change made it safer. Second, the gap widens rapidly in the tail: at 99.9\% the $t$ VaR is $58\%$ above the normal's, and the $t$ Expected Shortfall nearly double. Expected Shortfall is more sensitive to the tail model than VaR, the price of being the measure that looks into the tail.
 
-\textbf{Extreme value theory.}\index{extreme value theory} The Student-$t$ still imposes one shape on the whole distribution, so its tail is calibrated mostly by the ordinary days in the middle. Extreme value theory models the tail on its own. Its central result, the Pickands--Balkema--de Haan theorem, says that for a wide class of distributions the excesses of losses over a high threshold $u$ are approximately distributed as a \textbf{generalized Pareto distribution}\index{generalized Pareto distribution (GPD)} (GPD) with a shape $\xi$ and a scale $\beta$, whatever the distribution looks like in the middle. A positive $\xi$ means a power-law tail ($\xi=1/\nu$ for a Student-$t$), and $\xi=0$ an exponential, normal-like one. Fitting the GPD to the $N_u$ losses above $u$ out of $n$ observations gives tail estimates
+\textbf{Extreme value theory.}\index{extreme value theory} The Student-$t$ still imposes one shape on the whole distribution, so its tail is calibrated mostly by the ordinary days in the middle. Extreme value theory models the tail on its own. Its central result, the Pickands--Balkema--de Haan theorem, says that for a wide class of distributions the excesses of losses over a high threshold $u$ are approximately distributed as a \textbf{generalized Pareto distribution}\index{generalized Pareto distribution (GPD)} (GPD) with a shape $\xi$ and a scale $\beta$, whatever the distribution looks like in the middle. A positive $\xi$ means a power-law tail ($\xi=1/\nu$ for a Student-$t$), and $\xi=0$ an exponential, normal-like one. Fitting the GPD to the $N_u$ losses above $u$ out of $n$ observations estimates the probability of a loss above any level $x > u$ as the fraction of losses above $u$ times the GPD probability that an excess is larger than $x - u$,
+\begin{equation*}
+\Pr(\text{Loss} > x) \approx \frac{N_u}{n}\left(1 + \frac{\xi\,(x-u)}{\beta}\right)^{-1/\xi}.
+\end{equation*}
+Setting this probability equal to $1-\alpha$ and solving for $x$ gives the VaR, and averaging the GPD over the losses beyond the VaR gives the ES:
 \begin{equation*}
 \text{VaR}_\alpha = u + \frac{\beta}{\xi}\left[\left(\frac{n}{N_u}(1-\alpha)\right)^{-\xi} - 1\right], \qquad
 \text{ES}_\alpha = \frac{\text{VaR}_\alpha + \beta - \xi u}{1-\xi},
@@ -296,7 +302,7 @@ which extrapolate beyond the largest loss observed, something historical simulat
 
 \section{Validating and Extending the Measures}
 
-A risk number nobody has tested cannot be relied on; this part checks the measures against realized losses and extends them where the simple versions break.
+A risk number nobody has tested cannot be relied on; this section checks the measures against realized losses and extends them where the simple versions break.
 
 \subsection{Backtesting Value at Risk Models}
 \label{sec:backtesting-var}\index{VaR backtesting}\index{Value at Risk (VaR)!backtesting}
@@ -350,15 +356,15 @@ and the rule is exact only for its volatility term. The parametric 99\% VaR of \
 \begin{equation*}
 \text{VaR}_{99\%,10} = 218{,}081\sqrt{10} + 10 \times 32{,}000 = 689{,}631 + 320{,}000 = \$1{,}009{,}631.
 \end{equation*}
-Applying the rule to the whole VaR instead gives $250{,}081\sqrt{10}\approx\$790{,}824$, about 22\% less, because it scales the mean by $\sqrt{10}$ rather than by 10. For most portfolios the two agree closely, since a ten-day mean is still small beside ten-day volatility; this sample's mean is unusually large. It is also imprecise: twenty observations give it a standard error of about $0.21\%$ a day, two-thirds of its size. For that reason practice often sets the mean to zero over horizons this short and reports the volatility term alone, \$689,631 here.
+Applying the rule to the whole VaR instead gives $250{,}081\sqrt{10}\approx\$790{,}824$, about 22\% less, because it scales the mean by $\sqrt{10}$ rather than by 10. For most portfolios the two agree closely, since a ten-day mean is still small beside ten-day volatility; this sample's mean is unusually large. It is also imprecise: twenty observations give it a standard error of about $0.21\%$ a day ($\hat\sigma/\sqrt{20} = 0.937\%/\sqrt{20}$), two-thirds of its size. For that reason practice often sets the mean to zero over horizons this short and reports the volatility term alone, \$689,631 here.
 
 The independence assumption, however, is the one Chapter~\chnum{timeseries} warned against: daily returns are rarely independent, and even modest positive autocorrelation changes how fast multi-day risk grows. If daily returns followed an AR(1) process with $\phi=0.10$ (much weaker than the $\phi=0.71$ Chapter~\chnum{timeseries} estimated for interest-rate deviations, and of the order found in daily returns on small-capitalization equity portfolios, though above the near-zero autocorrelation of a large-cap index), the variance of a $T$-day cumulative return is
 \begin{equation*}
 \text{Var}\left(\sum_{t=1}^T r_t\right) = T\sigma^2 + 2\sigma^2\sum_{k=1}^{T-1}(T-k)\phi^k,
 \end{equation*}
-which for $T=10$ gives a 10-day volatility about $9.4\%$ higher than the square-root-of-time rule assumes. The volatility term rises from \$689,631 to \$754,676, and the 10-day 99\% VaR, mean term included, to about \$1,074,676 rather than \$1,009,631: applied to positively autocorrelated returns, the shortcut understates the capital a bank should hold, in the direction that matters.
+where $\sigma^2$ is the variance of one day's return. The second term collects the covariances: an AR(1) has $\text{Cov}(r_t, r_{t+k}) = \phi^k\sigma^2$ (Chapter~\chnum{timeseries}'s $\rho_k = \phi^k$), a $T$-day window contains $T-k$ pairs of days $k$ apart, and the variance of the sum counts each pair twice. For $T=10$ this gives a 10-day volatility about $9.4\%$ higher than the square-root-of-time rule assumes. The volatility term rises from \$689,631 to \$754,676, and the 10-day 99\% VaR, mean term included, to about \$1,074,676 rather than \$1,009,631: applied to positively autocorrelated returns, the shortcut understates the capital a bank should hold, in the direction that matters.
 
-Economic capital takes the logic one step further\index{economic capital!market risk}, from a 10-day horizon to a one-year horizon at a much higher confidence level, typically 99.9\% or more, consistent with the default probability of the rating (commonly single-A or double-A) a bank wants its solvency to reflect; Chapter~\chnum{creditrisk} develops the analogous calculation for credit portfolios with the Vasicek model.
+Economic capital takes the logic one step further\index{economic capital!market risk}, from a 10-day horizon to a one-year horizon at a much higher confidence level. Capital equal to the one-year loss at confidence level $c$ leaves a probability $1-c$ that losses exhaust it within the year, so a bank chooses $c$ to match the one-year default probability of the credit rating it wants its solvency to reflect \parencite{hull2023risk}. Issuers rated single-A or double-A, the usual targets, have historically defaulted within a year less than a tenth of a percent of the time, which puts $c$ at 99.9\% or above; Chapter~\chnum{creditrisk} develops the analogous calculation for credit portfolios with the Vasicek model.
 Unlike the regulatory capital charge of Section~\ref{sec:backtesting-var}, which applies a supervisory multiplier to the reported VaR by a prescribed rule, \textbf{economic capital} is the bank's own estimate of the capital its risk-taking needs to survive a severe, low-probability year. It serves internal capital allocation and performance measurement as much as compliance: a desk earning a given return on a smaller economic-capital charge uses the firm's scarce capital more efficiently.
 
 \subsection{Liquidity Risk and Liquidity-Adjusted VaR}
@@ -370,7 +376,7 @@ Every VaR calculation so far has assumed a position can be liquidated at the mar
 \end{equation*}
 where the spread is a fraction of position value and the factor of one-half is the cost of crossing from the mid price to the relevant side of the quote, as in Chapter~\chnum{markets}'s round-trip cost. Applying this to the \$2 million two-asset position from Section~\ref{sec:matrix-var}, assuming an average bid--ask spread of 30 basis points, the liquidity cost adjustment is
 \begin{equation*}
-\frac{1}{2}(0.0030)(2{,}000{,}000) = \$3{,}000, \qquad \text{LVaR}_{95\%} = 19{,}182 + 3{,}000 = \$22{,}182,
+\frac{1}{2} \times 0.0030 \times 2{,}000{,}000 = \$3{,}000, \qquad \text{LVaR}_{95\%} = 19{,}182 + 3{,}000 = \$22{,}182,
 \end{equation*}
 an increase of roughly 16\% over the standard parametric VaR of \$19,182.
 The adjustment matters most where it is most often ignored. In a market-wide liquidity crunch, spreads widen sharply\index{liquidity!market liquidity}, since they compensate market makers for inventory risk and adverse selection, both of which rise under stress. The cost of liquidating just when a firm most needs to reduce risk can therefore far exceed an adjustment calibrated on calm-market spreads, an instance of the procyclicality problem discussed later in this chapter.
@@ -400,7 +406,7 @@ Converting the annual volatility to a daily figure with the square-root-of-time 
 \begin{equation*}
 \Delta \times S_0 \times \sigma_{\text{daily}} \times 1{,}000 = 0.611539 \times 50 \times 0.0188982 \times 1{,}000 \approx \$577.85,
 \end{equation*}
-giving $\text{VaR}_{95\%}^{\text{delta-normal}} \approx 1.645(577.85) \approx \$950.56$ and $\text{VaR}_{99\%}^{\text{delta-normal}} \approx 2.326(577.85) \approx \$1{,}344.08$.
+giving $\text{VaR}_{95\%}^{\text{delta-normal}} \approx 1.645 \times 577.85 \approx \$950.56$ and $\text{VaR}_{99\%}^{\text{delta-normal}} \approx 2.326 \times 577.85 \approx \$1{,}344.08$.
 
 \textbf{Full revaluation} instead reprices the same option with the same Black--Scholes--Merton formula\index{Black--Scholes--Merton model} at a stressed stock price, holding strike, rate, volatility, and time to maturity fixed (a simplification that ignores one day of time decay, isolating the delta and gamma effect this example is meant to illustrate).
 The worst case for a short call is the stock rising, so at the 95\% stressed price $S_0(1+z_{0.95}\sigma_{\text{daily}}) \approx \$51.55$, the same option reprices to \$7.86, a position loss of \$980.79, about $3.2\%$ \emph{more} than the delta-normal estimate. At the more extreme 99\% stressed price of \$52.20, the option reprices to \$8.28, a loss of \$1,403.99, now about $4.5\%$ more than delta-normal predicted.
@@ -412,8 +418,8 @@ A \textbf{delta-gamma approximation}\index{delta-gamma approximation}\index{Valu
 \end{equation}
 Here $\Delta P$ is the change in the value of the options, $n_{\text{contracts}}$ is the number of options, 1,000 in this example, and because the market maker is short, a rise in the options' value is its loss. With $\Delta S_{95} = S_0 z_{0.95}\sigma_{\text{daily}} \approx \$1.554$ and $\Delta S_{99} \approx \$2.198$, this gives delta-gamma losses of
 \begin{align*}
-1{,}000\left(0.611539(1.55438) + \frac{1}{2}(0.025550)(1.55438)^2\right) &\approx \$981.43, \\
-1{,}000\left(0.611539(2.19786) + \frac{1}{2}(0.025550)(2.19786)^2\right) &\approx \$1{,}405.79,
+1{,}000 \times \left(0.611539 \times 1.55438 + \frac{1}{2} \times 0.025550 \times (1.55438)^2\right) &\approx \$981.43, \\
+1{,}000 \times \left(0.611539 \times 2.19786 + \frac{1}{2} \times 0.025550 \times (2.19786)^2\right) &\approx \$1{,}405.79,
 \end{align*}
 within \$2 of the full-revaluation figures of \$980.79 and \$1,403.99, compared to delta-normal's \$950.56 and \$1,344.08. The quadratic term costs one extra number, gamma, and recovers nearly all the accuracy of full repricing, which is why delta-gamma VaR is the standard compromise for portfolios with too many options to reprice at every stressed scenario.
 The growing gap is gamma's effect: delta is the option's slope at the current price, but a large move travels far enough along the price-value curve that the slope has changed by the time it is complete, and gamma measures that curvature\index{gamma}.
@@ -451,12 +457,12 @@ with $A_{\text{reprice}}$ the assets that reprice within the horizon and $L_{\te
 
 Consider a stylized bank with \$100 billion of assets: \$8 billion of cash, \$42 billion of floating-rate loans whose rate resets daily with a market rate (so their value stays at par when rates move, and their modified duration is effectively zero), and a \$50 billion securities portfolio of seven-year bonds with a 1.50\% annual coupon, bought at par when seven-year yields were 1.50\%. It is funded by \$91 billion of deposits and \$9 billion of equity, an ordinary leverage for a bank. Chapter~\chnum{valuation}'s formulas give the bonds a Macaulay duration of\index{duration!modified} $6.697$ years and a modified duration of $D_{\text{mod}} = 6.697/1.015 = 6.598$. Repricing them at yields of 2.50\% and 0.50\% gives \$93.65 and \$106.86 per \$100 of par, so Chapter~\chnum{valuation}'s three-price estimate of convexity is\index{convexity}
 \begin{equation*}
-\text{Convexity} \approx \frac{93.6506 + 106.8621 - 2(100)}{100\,(0.01)^2} \approx 51.27.
+\text{Convexity} \approx \frac{93.6506 + 106.8621 - 2 \times 100}{100 \times (0.01)^2} \approx 51.27.
 \end{equation*}
 
 Now let yields rise 300 basis points, to 4.50\%, a move of roughly the size seen in 2022. The duration approximation predicts a price change of $-6.598 \times 0.03 = -19.79\%$, and adding the convexity term gives
 \begin{equation*}
-\frac{\Delta P}{P} \approx -6.598(0.03) + \frac{1}{2}(51.27)(0.03)^2 = -0.19794 + 0.02307 = -17.49\%,
+\frac{\Delta P}{P} \approx -6.598 \times 0.03 + \frac{1}{2} \times 51.27 \times (0.03)^2 = -0.19794 + 0.02307 = -17.49\%,
 \end{equation*}
 while exact repricing at 4.50\% gives \$82.32 per \$100, a fall of 17.68\%. On \$50 billion the three estimates are losses of \$9.90 billion, \$8.74 billion, and \$8.84 billion: duration alone overstates a 300-basis-point loss by more than a billion dollars\index{duration!price approximation}, and the convexity correction lands within \$0.1 billion of the exact figure, the same pattern Chapter~\chnum{valuation} found for a single bond.
 The exact loss of \$8.84 billion is 98.2\% of the bank's \$9 billion of equity. If the bonds are classified as held to maturity, none of it appears in the income statement or in regulatory capital, yet the bank's economic equity, its equity less the unrealized loss (counting the deposits at face value, the amount the bank owes on demand, and the floating-rate loans at par), is now $9 - 8.84 = \$0.16$ billion. Figure~\ref{fig:irrbb_balance_sheet} sets the two balance sheets side by side: at book value nothing has changed, while at market value the equity is almost gone.
@@ -486,9 +492,9 @@ The exact loss of \$8.84 billion is 98.2\% of the bank's \$9 billion of equity. 
     \end{tikzpicture}
 \end{bookfigure}
 
-\emph{EVE and the outlier test.} Under a Basel-style parallel shock of $+200$ basis points, the assets' dollar duration, the term $\sum_i D_i A_i$ of Equation~\eqref{eq:marketrisk-delta-eve}, is $50(6.598) = 329.91$, since cash and the floating-rate loans add nothing, so the assets lose $329.91 \times 0.02 = \$6.60$ billion. What the deposits give back depends on their assumed duration. If the bank's deposit study says its depositors stay long enough to give the deposit base an effective duration of 3.5 years, their present value falls by $91(3.5)(0.02) = \$6.37$ billion, and Equation~\eqref{eq:marketrisk-delta-eve} gives $\Delta\text{EVE} = -(329.91 - 318.50)(0.02) = -\$0.23$ billion, 2.5\% of Tier~1 capital (taken here to be the \$9 billion of equity) and comfortably inside the 15\% threshold of \$1.35 billion. If the deposits are flighty instead, with an effective duration of 0.5 years, they give back only \$0.91 billion and $\Delta\text{EVE} = -\$5.69$ billion, 63.2\% of Tier~1 capital, a severe outlier. The balance sheet is identical in the two cases; one behavioral parameter has changed.
+\emph{EVE and the outlier test.} Under a Basel-style parallel shock of $+200$ basis points, the assets' dollar duration, the term $\sum_i D_i A_i$ of Equation~\eqref{eq:marketrisk-delta-eve}, is $50 \times 6.598 = 329.91$, since cash and the floating-rate loans add nothing, so the assets lose $329.91 \times 0.02 = \$6.60$ billion. What the deposits give back depends on their assumed duration. If the bank's deposit study says its depositors stay long enough to give the deposit base an effective duration of 3.5 years, their present value falls by $91 \times 3.5 \times 0.02 = \$6.37$ billion, and Equation~\eqref{eq:marketrisk-delta-eve} gives $\Delta\text{EVE} = -(329.91 - 318.50) \times 0.02 = -\$0.23$ billion, 2.5\% of Tier~1 capital (taken here to be the \$9 billion of equity) and comfortably inside the 15\% threshold of \$1.35 billion. If the deposits are flighty instead, with an effective duration of 0.5 years, they give back only \$0.91 billion and $\Delta\text{EVE} = -\$5.69$ billion, 63.2\% of Tier~1 capital, a severe outlier. The balance sheet is identical in the two cases; one behavioral parameter has changed.
 
-\emph{Net interest income.} Over the next year at $+300$ basis points, the \$50 billion of cash and floating-rate loans earns an extra $50(0.03) = \$1.50$ billion. With a deposit beta of 0.25 the deposits cost an extra $0.25(91)(0.03) = \$0.68$ billion, and Equation~\eqref{eq:marketrisk-delta-nii} gives $\Delta\text{NII} = +\$0.82$ billion: on the earnings measure this bank \emph{gains} from rising rates, at the very moment its economic equity has all but vanished. With a beta of 0.70, the kind of pass-through a bank faces once its depositors start moving money into money-market funds and Treasury bills, the extra deposit cost is \$1.91 billion and $\Delta\text{NII} = -\$0.41$ billion.
+\emph{Net interest income.} Over the next year at $+300$ basis points, the \$50 billion of cash and floating-rate loans earns an extra $50 \times 0.03 = \$1.50$ billion. With a deposit beta of 0.25 the deposits cost an extra $0.25 \times 91 \times 0.03 = \$0.68$ billion, and Equation~\eqref{eq:marketrisk-delta-nii} gives $\Delta\text{NII} = +\$0.82$ billion: on the earnings measure this bank \emph{gains} from rising rates, at the very moment its economic equity has all but vanished. With a beta of 0.70, the kind of pass-through a bank faces once its depositors start moving money into money-market funds and Treasury bills, the extra deposit cost is \$1.91 billion and $\Delta\text{NII} = -\$0.41$ billion.
 
 \emph{A run forces the loss into the open.}\index{bank run} Suppose a quarter of the deposits, \$22.75 billion, are withdrawn. Cash covers \$8 billion, so the bank must raise \$14.75 billion by selling bonds at 82.32\% of par, which means selling 35.8\% of the portfolio, \$17.92 billion of book value. The sale crystallizes 35.8\% of the unrealized loss, \$3.17 billion, cutting book equity to \$5.83 billion with \$5.67 billion of loss still unrealized. Worse, selling out of the held-to-maturity category contradicts the stated intent to hold, which under U.S. accounting rules generally forces the rest of the portfolio to be reclassified and carried at fair value, so the remaining loss stops being invisible too. The bank's solvency did not change on the day of the run: its economic equity was \$0.16 billion before and after. The run removed the option to wait. And cash plus the entire securities portfolio at its market value, $8 + 41.16 = \$49.16$ billion, covers only 54.0\% of deposits; to meet withdrawals of the remaining \$41.84 billion, 46.0\% of deposits, the bank must borrow against its loans or fail.
 
@@ -503,11 +509,11 @@ The Liquidity Coverage Ratio of Section~\ref{sec:liquidity-lvar} exists to absor
 \vignetteheading{\subsection}{svb}{Silicon Valley Bank, March 2023}\index{Silicon Valley Bank}
 \label{sec:svb-vignette}
 
-Silicon Valley Bank (SVB) was the worked example at full scale. Its holding company, SVB Financial Group, grew from \$71 billion of assets in 2019 to \$211.8 billion at the end of 2022 on a flood of deposits from technology start-ups and the venture-capital firms that funded them \parencite{fed2023svbreview,svb2023form10k}. Lending could not keep pace, so the bank invested the money: at the end of 2022 securities made up 55\% of its assets, against 25\% at comparable large banks, and 78\% of those securities were classified as held to maturity. The held-to-maturity portfolio, carried at \$91.32 billion, had a fair value of \$76.17 billion and a weighted-average duration of 6.2 years, an unrealized loss of \$15.15 billion against total stockholders' equity of \$16.0 billion, or 94.7\% of it, with a further \$2.53 billion of unrealized losses in the AFS portfolio. About 94\% of its \$173.1 billion of deposits were uninsured, against an average of 41\% at its peers. The deposit base was already turning: noninterest-bearing deposits fell from \$125.9 billion to \$80.8 billion during 2022, and the bank's own model now assumed a deposit beta of about 70\% on its interest-bearing deposits.
+Silicon Valley Bank (SVB) was the worked example at full scale. Its holding company, SVB Financial Group, grew from \$71 billion of assets in 2019 to \$211.8 billion at the end of 2022 on a flood of deposits from technology start-ups and the venture-capital firms that funded them \parencite{fed2023svbreview,svb2023form10k}. Lending could not keep pace, so the bank invested the money: at the end of 2022 securities made up 55\% of its assets, against 25\% at comparable large banks, and 78\% of those securities were classified as held to maturity. The held-to-maturity portfolio, carried at \$91.32 billion, had a fair value of \$76.17 billion and a weighted-average duration of 6.2 years, an unrealized loss of \$15.15 billion against total stockholders' equity of \$16.0 billion, or 94.7\% of it, with a further \$2.53 billion of unrealized losses in the AFS portfolio. The holding company's deposits stood at \$173.1 billion at the end of 2022, and the bank's Call Report, its quarterly regulatory filing, showed about 94\% of its domestic deposits uninsured on the same date, against an average of 41\% at its peers. The deposit base was already turning: noninterest-bearing deposits fell from \$125.9 billion to \$80.8 billion during 2022, and the bank's own model now assumed a deposit beta of about 70\% on its interest-bearing deposits.
 
 The measurement failures match the worked example too. The Federal Reserve's review found that the risk appetite set by the bank's board tracked only an NII metric\index{risk appetite}, not EVE; that the EVE metric had breached internal limits for years; and that in April 2022 management responded by lengthening the assumed duration of its deposits, a change that shrank the measured mismatch without taking any risk off the balance sheet \parencite{fed2023svbreview}. That is the deposit-duration lever of the worked example, pulled in the direction that makes the outlier disappear. The review also found that under the rules in force before 2019 the bank would have had to count its AFS losses in regulatory capital, which would have been \$1.9 billion lower, and to meet the full LCR, under which it would have been about 9\% short of high-quality liquid assets in December 2022.
 
-On March 8, 2023, SVB announced that it had sold \$21 billion of AFS securities at a \$1.8 billion after-tax loss and planned to raise \$2.25 billion of new equity. Depositors read the announcement as a sign of distress. On March 9 they withdrew about \$42 billion, 24.3\% of year-end deposits, in a single day, leaving the bank with a negative cash balance of about \$958 million \parencite{dfpi2023svb}. The Federal Reserve's review describes a run ``fueled by social media'' and by a concentrated network of venture investors and technology firms that withdrew their deposits together ``with unprecedented speed''; for comparison, Washington Mutual, the largest bank failure of 2008, lost \$19 billion of deposits over 16 days. Overnight, SVB told supervisors that it expected more than \$100 billion of further outflows on March 10, which together with the first day's \$42 billion would have been 82.0\% of year-end deposits within two days. The bank did not have the cash or the collateral to meet them. The California Department of Financial Protection and Innovation closed it on the morning of March 10, 2023, and appointed the Federal Deposit Insurance Corporation (FDIC) as receiver\index{Federal Deposit Insurance Corporation (FDIC)}.
+On March 8, 2023, SVB announced that it had sold \$21 billion of AFS securities at a \$1.8 billion after-tax loss and planned to raise \$2.25 billion of new equity. Depositors read the announcement as a sign of distress. On March 9 they withdrew about \$42 billion, 24.3\% of year-end deposits, in a single day, leaving the bank with a negative cash balance of about \$958 million \parencite{dfpi2023svb}. The Federal Reserve's review describes a run ``fueled by social media'' and by a concentrated network of venture investors and technology firms that withdrew their deposits together ``with unprecedented speed''; for comparison, Washington Mutual, the largest bank failure of 2008, lost \$19 billion of deposits over 16 days \parencite{fed2023svbreview}. Overnight, SVB told supervisors that it expected more than \$100 billion of further outflows on March 10, which together with the first day's \$42 billion would have been 82.0\% of year-end deposits within two days. The bank did not have the cash or the collateral to meet them. The California Department of Financial Protection and Innovation closed it on the morning of March 10, 2023, and appointed the Federal Deposit Insurance Corporation (FDIC) as receiver\index{Federal Deposit Insurance Corporation (FDIC)}.
 
 On March 12, the Treasury, the Federal Reserve, and the FDIC invoked the \textbf{systemic risk exception}\index{systemic risk exception} of U.S. deposit-insurance law, which allowed the FDIC to protect all of SVB's depositors, insured or not, and the Federal Reserve opened a new facility lending to banks against government securities valued at par rather than at market \parencite{treasury2023jointstatement}. Losses to the Deposit Insurance Fund were to be recovered from the banking industry through a special assessment, which the FDIC's final rule of November 2023 set at an estimated \$16.3 billion for the uninsured deposits protected at SVB and at Signature Bank, which had failed two days later \parencite{fdic2023specialassessment}.
 
@@ -573,7 +579,7 @@ The net DV01 of this book is exactly zero. A report carrying only that aggregate
 
 But the curve does not only move in parallel, and this desk is not flat. Its \emph{gross} DV01, the sum of the absolute bucket exposures, is \$130,000 per basis point. It is long the short end and short the long end, a position that profits if the curve steepens and loses if it flattens. Applying a flattening scenario in which two-year yields rise 20 basis points, five-year yields rise 10, ten-year yields fall 5, and thirty-year yields fall 10 gives
 \begin{equation*}
-(-25{,}000)(20) + (-40{,}000)(10) + (38{,}000)(-5) + (27{,}000)(-10) = -\$1{,}360{,}000,
+(-25{,}000) \times 20 + (-40{,}000) \times 10 + 38{,}000 \times (-5) + 27{,}000 \times (-10) = -\$1{,}360{,}000,
 \end{equation*}
 a loss of \$1.36 million from a curve move that the net-DV01 report scores as zero exposure. Figure~\ref{fig:dv01_scenarios} shows why: under the parallel shift the bucket gains and losses offset, while under the flattening every bucket loses at once. The bucketed ladder makes this visible, which is why rate desks have limits per bucket rather than one on the total. The principle transfers to equity and credit books: aggregate where you must, but never let the aggregate be the only thing anyone looks at.
 
@@ -666,13 +672,13 @@ Against the $-7\%$ historical scenario, the reverse test makes explicit what the
 
 The case vignette below describes correlations rising sharply in a crisis; the two-asset position of Section~\ref{sec:matrix-var} makes the claim numerical. Chapter~\chnum{python}'s AssetA/AssetB covariance matrix implies a calm-period correlation of
 \begin{equation*}
-\rho_{\text{calm}} = \frac{-0.000198}{\sqrt{(0.000414)(0.000118)}} \approx -0.896,
+\rho_{\text{calm}} = \frac{-0.000198}{\sqrt{0.000414 \times 0.000118}} \approx -0.896,
 \end{equation*}
 a strongly diversifying, negative relationship, which is why the equally weighted portfolio's volatility, $0.583\%$, is so much lower than either asset's own volatility ($\sigma_A \approx 2.03\%$, $\sigma_B \approx 1.09\%$) individually. Stress the correlation toward the crisis-period pattern described qualitatively in the vignette, holding each asset's own volatility fixed but replacing $\rho_{\text{calm}}$ with a stressed $\rho_{\text{stress}} = 0.5$: the stressed covariance becomes $\rho_{\text{stress}}\sigma_A\sigma_B \approx 0.0001105$, and the resulting portfolio volatility is
 \begin{equation*}
 \sigma_p^{\text{stress}} = \sqrt{w^\top \Sigma_{\text{stress}} w} \approx 1.372\%,
 \end{equation*}
-more than double the calm-period figure of $0.583\%$, so that $\text{VaR}_{95\%}^{\text{stress}} \approx 1.645(0.01372)(2{,}000{,}000) \approx \$45{,}139$ (\$45{,}137 at full precision), roughly $2.35$ times the calm-period parametric VaR of \$19,182 computed earlier, with neither asset's own volatility having changed at all.
+more than double the calm-period figure of $0.583\%$, so that $\text{VaR}_{95\%}^{\text{stress}} \approx 1.645 \times 0.01372 \times 2{,}000{,}000 \approx \$45{,}139$ (\$45{,}137 at full precision), roughly $2.35$ times the calm-period parametric VaR of \$19,182 computed earlier, with neither asset's own volatility having changed at all.
 This is the quantitative content of the vignette's warning: a diversification benefit that looks large under calm correlations can shrink dramatically\index{diversification!limits of}, and portfolio risk more than double, because assets that moved independently or oppositely start moving together, the mechanism that made 2008 more dangerous for diversified portfolios than their pre-crisis models suggested.
 
 \subsection{Machine Learning Applications in Market Risk}\index{market risk!machine learning in}
@@ -783,7 +789,7 @@ Every method in this chapter exists inside an organizational structure that dete
 \end{bookfigure}
 
 The first line of defense is the business unit that takes the risk, a trading desk or a lending team, and is responsible for managing it day to day within approved limits.
-The second line is an independent risk management and compliance function, organizationally separate from the business units it oversees, that builds and maintains models like the VaR and economic capital methods introduced in this chapter and the credit-scoring methods of Chapter~\chnum{creditrisk}, sets risk limits, and monitors whether the first line is operating within them.
+The second line is an independent risk management and compliance function, organizationally separate from the business units it oversees, that measures the firm's risks with methods like the VaR and economic-capital calculations of this chapter, validates models such as the credit-scoring methods of Chapter~\chnum{creditrisk} whoever builds them, sets risk limits, and monitors whether the first line is operating within them.
 The third line, internal audit, periodically and independently verifies that the first two lines function as intended, checking not just whether a number was computed correctly but whether the whole process was followed. The structure prevents the single point of failure that arises when the people earning revenue from a position also measure and report its risk, a conflict implicated in many historical risk management failures.
 
 A model is only as trustworthy as the governance around it: a perfectly specified VaR model computed by a risk function with no real independence from the desk it monitors offers little protection.
@@ -816,9 +822,9 @@ Four FRTB mechanics go beyond what this chapter builds. First, the internal-mode
 Jurisdiction & FRTB status as of October 2026 \\
 \midrule
 Basel standard & Published January 2016, revised January 2019; Basel implementation date January 1, 2023 \\
-Canada, Japan & In force since November 2023 (Canada, the first jurisdiction) and March 2024 (Japan's banks) \\
+Canada, Japan & In force since November 2023 (Canada) and March 2024 (Japan's banks) \\
 Singapore, Hong Kong & In force since the start of 2025 \\
-European Union & Own-funds requirements postponed twice by delegated act, to January 1, 2027; a June 2026 delegated act, still under scrutiny by Parliament and Council, adds a temporary capital multiplier and operational relief for 2027--2030 \\
+European Union & Own-funds requirements postponed twice by delegated act, to January 1, 2027; a June 2026 delegated act, in force since September 12, 2026, adds temporary capital multipliers and operational relief for 2027--2029 \\
 United Kingdom & Standardized approach from January 1, 2027, with the rest of Basel 3.1; internal model approach from January 1, 2028 \\
 United States & 2023 proposal withdrawn; re-proposed March 19, 2026 (comments closed June 18, 2026); no final rule \\
 \bottomrule
@@ -857,7 +863,7 @@ Component VaR decomposes total risk into per-position contributions that depend 
 
 No aggregate should be the only thing anyone looks at. Sensitivities sit alongside VaR because a single number discards where the risk is: a rate book can report a net DV01 of exactly zero while carrying a material exposure to a curve flattening, and an options position's VaR can be computed correctly to the cent while remaining structurally blind to a routine move in implied volatility. Reverse-mode automatic differentiation, the algorithm that trains neural networks, produces those sensitivities at scale.
 
-The banking book carries the same interest-rate risk under a different accounting. A bond portfolio held to maturity is not marked to market in earnings or, for many banks, in regulatory capital, but its loss is real: a 300-basis-point rise left the stylized bank with almost none of its economic equity, while its net-interest-income measure showed a gain. Economic value of equity and net interest income measure the two sides of that exposure, and both rest on behavioral assumptions about depositors (the deposit beta and the effective duration of deposits) that alone can turn a supervisory outlier into a comfortable pass. Silicon Valley Bank showed what happens when concentrated, uninsured depositors test those assumptions: a loss that had been building for a year was forced into the open in two days.
+The banking book carries the same interest-rate risk under a different accounting. A bond portfolio held to maturity is not marked to market in earnings or, for many banks, in regulatory capital, but its loss is real: a rate rise of the size seen in 2022 left the stylized bank with almost none of its economic equity, while its net-interest-income measure showed a gain. Economic value of equity and net interest income measure the two sides of that exposure, and both rest on behavioral assumptions about depositors (the deposit beta and the effective duration of deposits) that alone can turn a supervisory outlier into a comfortable pass. Silicon Valley Bank showed what happens when concentrated, uninsured depositors test those assumptions: a loss that had been building for a year was forced into the open in two days.
 
 Measurement is not management. Hedging exchanges an unwanted exposure for a smaller, differently shaped residual; position sizing controls risk before it is taken and is only as good as its volatility forecast; and stop-losses lag by construction and rescue far less of a drawdown than intuition suggests. None of these is self-policing: backtesting (including Basel's traffic-light zones), independent validation, and governance such as the three lines of defense are what catch a miscalibrated model before it causes a loss.
 

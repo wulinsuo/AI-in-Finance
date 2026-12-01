@@ -37,7 +37,7 @@ Sections~\ref{sec:first-session} through~\ref{sec:vectorization} establish the v
 
 \section{The Python Language}
 
-Everything later in this book is expressed in code, so the language itself has to come first. This part moves from why Python became the standard language of quantitative finance to a brief refresher of its syntax and to the \texttt{DataFrame} that holds the chapter's running example.
+Everything later in this book is expressed in code, so the language itself has to come first. This section moves from why Python became the standard language of quantitative finance to a brief refresher of its syntax and to the \texttt{DataFrame} that holds the chapter's running example.
 
 \subsection{Why Python Matters in Finance}\index{Python!why Python in finance}
 
@@ -98,7 +98,7 @@ print(security_info["sector"], round(quote[1] - quote[0], 2), expensive)
 # Technology 0.15 [190.5]
 \end{verbatim}
 
-One distinction in this block matters for the rest of the chapter. The deposit loop is sequential, since next month's balance depends on this month's, so a loop (or an equivalent closed-form formula) is the natural way to express it. Most return calculations are the opposite: the same independent operation applied to every observation. For those, the vectorized array operations of Section~\ref{sec:vectorization} are far faster than a loop, as Section~\ref{sec:vectorization-performance} measures. Even some sequential calculations have a vectorized form: the running product of growth factors timed in that section is a single call to \texttt{np.cumprod}. Recognizing which kind of calculation is at hand is one of the most useful judgment calls a financial programmer makes.
+One distinction in this block matters for the rest of the chapter. The deposit loop is sequential, since next month's balance depends on this month's, so a loop is the natural way to express it (the equivalent closed form is the annuity formula $200 \times [(1.004)^{12} - 1]/0.004 = 2{,}453.51$, the sum of twelve deposits each grown for the months remaining). Most return calculations are the opposite: the same independent operation applied to every observation. For those, the vectorized array operations of Section~\ref{sec:vectorization} are far faster than a loop, as Section~\ref{sec:vectorization-performance} measures. Even some sequential calculations have a vectorized form: the running product of growth factors timed in that section is a single call to \texttt{np.cumprod}. Recognizing which kind of calculation is at hand is one of the most useful judgment calls a financial programmer makes.
 
 \subsection{Core Data Structures}
 \label{sec:python-data-structures}\index{Python!data structures}
@@ -132,7 +132,7 @@ This makes it easy to filter observations, compute statistics, and merge dataset
 
 \section{Numerical Computing with NumPy}
 
-Python's built-in containers are general-purpose and, for numerical work, slow. This part introduces the array, the data structure the rest of the book computes with, and the vectorized style of expressing conditions over it rather than looping.
+Python's built-in containers are general-purpose and, for numerical work, slow. This section introduces the array, the data structure the rest of the book computes with, and the vectorized style of expressing conditions over it rather than looping.
 
 \subsection{Working with Numerical Arrays}
 \label{sec:vectorization}
@@ -194,7 +194,7 @@ This produces the same classifications as the loop-based \texttt{classify\_retur
 
 \section{Handling Data with pandas}
 
-Financial data arrives as tables that are misaligned, differently sampled, and incomplete. This part covers the library built for that: reshaping and joining tables, plotting what they contain, and cleaning what is wrong with them before any model sees it.
+Financial data arrives as tables that are misaligned, differently sampled, and incomplete. This section covers the library built for that: reshaping and joining tables, plotting what they contain, and cleaning what is wrong with them before any model sees it.
 
 \subsection{Data Manipulation with pandas}\index{pandas}
 
@@ -243,7 +243,7 @@ print(merged)
 # 3   MSFT  Technology  375.10           30         11253.0
 \end{verbatim}
 
-The \texttt{merge} method aligns the two tables on the shared \texttt{ticker} column, the same logic as a join in SQL (Structured Query Language), the standard language of relational databases\index{pandas!merge}, and is the standard way to combine data that arrives from different sources or systems. Once combined, \texttt{groupby} aggregates the result by a categorical column\index{pandas!groupby}, here computing total position value by sector:
+The \texttt{merge} method aligns the two tables on the shared \texttt{ticker} column, the same logic as a join in Structured Query Language (SQL), the standard language of relational databases\index{pandas!merge}, and is the standard way to combine data that arrives from different sources or systems. Once combined, \texttt{groupby} aggregates the result by a categorical column\index{pandas!groupby}, here computing total position value by sector:
 
 \begin{verbatim}
 sector_summary = merged.groupby("sector")["position_value"].sum()
@@ -331,7 +331,7 @@ plt.tight_layout()
 plt.savefig("ch2_fig_prices_growth.png", dpi=150)
 \end{verbatim}
 
-\begin{bookfigure}[htbp]{Simulated AssetA and AssetB prices, each on its own y-axis (left); cumulative growth of \$1 invested in each (right), over a 252-day history}{fig:ch2-prices-growth}
+\begin{bookfigure}[htbp]{Simulated AssetA and AssetB prices (left) and the growth of \$1 in each (right)}{fig:ch2-prices-growth}
     \includegraphics[width=\linewidth]{ch2_fig_prices_growth.pdf}
 \end{bookfigure}
 
@@ -405,7 +405,7 @@ Forward-filling suits a short gap in an otherwise liquid series, but forward-fil
 
 \section{Portfolio Analysis in Python}
 
-With the tools in place, this part puts them to work on the problem the rest of the book returns to repeatedly: constructing a portfolio from return data, evaluating it, and scaling the same code from two assets to many.
+With the tools in place, this section puts them to work on the problem the rest of the book returns to repeatedly: constructing a portfolio from return data, evaluating it, and scaling the same code from two assets to many.
 
 \weheading{\subsection}{two-asset-portfolio}{Building and Evaluating a Two-Asset Portfolio}
 \label{sec:worked-example}\index{two-asset portfolio}
@@ -428,7 +428,7 @@ print(round(port_mean, 4), round(port_vol, 4))
 # 0.0088 0.0058
 \end{verbatim}
 
-Compare the portfolio's volatility of 0.58\% to the weighted average of the two assets' individual volatilities, $0.5 \times 2.03\% + 0.5 \times 1.08\% = 1.56\%$. The portfolio is far less volatile than either asset alone, and than a naive average of their volatilities would suggest. This is the diversification effect introduced in Chapter~\chnum{intro}, now made precise.\index{diversification!two-asset portfolio} The covariance between the two return series is\index{covariance matrix}
+AssetB's daily volatility, computed the same way as AssetA's $2.03\%$, is $1.08\%$. Compare the portfolio's volatility of 0.58\% to the weighted average of the two assets' individual volatilities, $0.5 \times 2.03\% + 0.5 \times 1.08\% = 1.56\%$. The portfolio is far less volatile than either asset alone, and than a naive average of their volatilities would suggest. This is the diversification effect introduced in Chapter~\chnum{intro}, now made precise.\index{diversification!two-asset portfolio} The covariance between the two return series is\index{covariance matrix}
 
 \begin{verbatim}
 cov_matrix = returns.cov()
@@ -441,13 +441,13 @@ corr = returns.corr().iloc[0, 1]
 print(round(corr, 3))
 # -0.896
 \end{verbatim}
-so the two assets have a strong negative correlation of about $-0.90$\index{correlation}. That estimate rests on only four pairs of returns, however, and is very imprecise: the standard Fisher-$z$ 95\% confidence interval runs from about $-0.998$ to $+0.467$, wide enough to include zero and even a moderately positive correlation. The example is chosen so that every number can be checked by hand, not as evidence about any real pair of assets; Chapter~\chnum{portfolio} returns to the damage this kind of estimation error does to portfolio optimization\index{covariance matrix!estimation error}. The variance of a two-asset portfolio with weights $w_A$ and $w_B$ is\index{portfolio variance}
+so the two assets have a strong negative correlation of about $-0.90$\index{correlation}. That estimate rests on only four pairs of returns, however, and is very imprecise: the standard Fisher-$z$ 95\% confidence interval, $\tanh\bigl(\operatorname{artanh}(\hat\rho) \pm 1.96/\sqrt{n-3}\bigr)$ for a sample correlation $\hat\rho$ from $n = 4$ pairs, runs from about $-0.998$ to $+0.467$, wide enough to include zero and even a moderately positive correlation. The example is chosen so that every number can be checked by hand, not as evidence about any real pair of assets; Chapter~\chnum{portfolio} returns to the damage this kind of estimation error does to portfolio optimization\index{covariance matrix!estimation error}. The variance of a two-asset portfolio with weights $w_A$ and $w_B$ is\index{portfolio variance}
 \begin{equation}
 \sigma_p^2 = w_A^2 \sigma_A^2 + w_B^2 \sigma_B^2 + 2 w_A w_B \sigma_{AB},\label{eq:python-portfolio-variance}
 \end{equation}
 and substituting $w_A = w_B = 0.5$, $\sigma_A^2 = 0.000414$, $\sigma_B^2 = 0.000118$, and $\sigma_{AB} = -0.000198$ gives
 \begin{equation*}
-\sigma_p^2 = 0.25(0.000414) + 0.25(0.000118) + 2(0.25)(-0.000198) = 0.000034,
+\sigma_p^2 = 0.25 \times 0.000414 + 0.25 \times 0.000118 + 2 \times 0.25 \times (-0.000198) = 0.000034,
 \end{equation*}
 so $\sigma_p = \sqrt{0.000034} \approx 0.58\%$, matching the value computed directly from the portfolio return series. Agreement between the formula and the code is a useful checkpoint: whenever a hand-derived formula and a direct computation disagree, there is a bug in one of them, and reconciling the two is one of the most valuable debugging habits a quantitative analyst can build.
 
@@ -554,7 +554,7 @@ The \textbf{log (continuously compounded) return}\index{returns!logarithmic} ove
 \begin{equation}
 r_t = \ln\frac{P_t}{P_{t-1}} = \ln(1 + R_t),\label{eq:python-log-return}
 \end{equation}
-where $R_t$ is the simple return of Equation~\eqref{eq:python-simple-return}. The two are close for small moves, $r_t \approx R_t - R_t^2/2$, but they aggregate differently. Log returns add over time, because $\sum_t r_t = \ln(P_T/P_0)$, while simple returns compound: $\prod_t(1+R_t) - 1 = P_T/P_0 - 1$. Simple returns, on the other hand, add across assets: a portfolio's simple return is exactly the weighted average $\sum_i w_i R_{i,t}$ of its holdings' simple returns, and no such identity holds for log returns.
+where $R_t$ is the simple return of Equation~\eqref{eq:python-simple-return}. The two are close for small moves, $r_t \approx R_t - R_t^2/2$, but they aggregate differently. Log returns add over time, because $\sum_t r_t = \ln(P_T/P_0)$, while simple returns compound: $\prod_t(1+R_t) - 1 = P_T/P_0 - 1$. Simple returns instead add across assets: a portfolio's simple return is exactly the weighted average $\sum_i w_i R_{i,t}$ of its holdings' simple returns, and no such identity holds for log returns.
 
 \begin{verbatim}
 log_returns = np.log1p(returns)          # r_t = ln(1 + R_t)
@@ -588,11 +588,11 @@ The mean scales with time because expected returns add; the standard deviation s
 
 \subsubsection*{The Sharpe Ratio}
 
-Return alone says nothing about the risk taken to earn it. The \textbf{Sharpe ratio}\index{Sharpe ratio} (SR) divides the average excess return over the risk-free rate\index{risk-free rate} $r_f$ by the volatility of returns,
+Return alone says nothing about the risk taken to earn it. The \textbf{Sharpe ratio}\index{Sharpe ratio} (SR) divides the average excess return over the risk-free rate\index{risk-free rate} $r_f$ (the return on a riskless asset such as a short-term government bill) by the volatility of returns,
 \begin{equation}
 \text{SR} = \frac{\bar R - r_f}{\sigma},\label{eq:python-sharpe}
 \end{equation}
-with every quantity measured at the same frequency. A daily Sharpe ratio is annualized by multiplying by $\sqrt{252}$, which follows from Equation~\eqref{eq:python-annualize} and inherits its independence assumption. For orientation, the whole U.S. stock market has earned an annualized Sharpe ratio of roughly $0.4$ over the past century, and a strategy that sustains $1$ after costs is considered good. Chapter~\chnum{portfolio} builds portfolio choice around this ratio, and Chapter~\chnum{algotrading} shows how easily a search over many strategies manufactures a high one by luck.
+with every quantity measured at the same frequency. A daily Sharpe ratio is annualized by multiplying by $\sqrt{252}$, which follows from Equation~\eqref{eq:python-annualize} and inherits its independence assumption. For orientation, the whole U.S. stock market has earned an annualized Sharpe ratio of about $0.45$ over the past century, and a strategy that sustains $1$ after costs is considered good. Chapter~\chnum{portfolio} builds portfolio choice around this ratio, and Chapter~\chnum{algotrading} shows how easily a search over many strategies manufactures a high one by luck.
 
 \subsubsection*{Maximum Drawdown}
 
@@ -635,12 +635,12 @@ for name in series:
 # Portfolio maximum drawdown: 0.00%
 \end{verbatim}
 
-Every entry can be checked by hand. AssetA's daily volatility of $2.034\%$ annualizes to $2.034\% \times \sqrt{252} = 32.3\%$, a plausible figure for a single stock. Its daily mean of $0.757\%$ annualizes to $0.757\% \times 252 = 191\%$, and the portfolio's daily Sharpe ratio of $0.878\%/0.583\% = 1.506$ (the $1.51$ that Chapter~\chnum{portfolio} quotes) annualizes to $1.506 \times \sqrt{252} = 23.9$. Those last two numbers are arithmetically correct and economically meaningless. Four observations cannot pin down a mean, and for a strategy with no true edge the standard error of an annualized Sharpe ratio is roughly $1/\sqrt{\text{years of data}}$, here $\sqrt{252/4} = 7.94$, so even $23.9$ is barely three standard errors from zero; Chapter~\chnum{algotrading} derives this standard error and shows how badly it bites on far longer samples. The drawdowns tell the same diversification story as the volatilities: AssetA's worst fall is from \$102 to \$101, $0.98\%$; AssetB's is from \$51.26 to \$51.00, $0.51\%$; and the portfolio, which rose on all four days, never fell below a previous high at all.
+Every entry can be checked by hand. AssetA's daily volatility of $2.034\%$ annualizes to $2.034\% \times \sqrt{252} = 32.3\%$, a plausible figure for a single stock. Its daily mean of $0.757\%$ annualizes to $0.757\% \times 252 = 191\%$, and the portfolio's daily Sharpe ratio of $0.878\%/0.583\% = 1.506$ (the $1.51$ that Chapter~\chnum{portfolio} quotes) annualizes to $1.506 \times \sqrt{252} = 23.9$. Those last two numbers are arithmetically correct and economically meaningless. Four observations cannot pin down a mean. For a strategy with no true edge, a daily Sharpe ratio estimated from $T$ days is a sample mean divided by the volatility, so its standard error is about $1/\sqrt{T}$; annualizing multiplies it by $\sqrt{252}$, giving $\sqrt{252/T}$, or $1/\sqrt{\text{years of data}}$. Here $T = 4$, the standard error is $\sqrt{252/4} = 7.94$, and even $23.9$ is barely three standard errors from zero; Chapter~\chnum{algotrading} returns to this standard error and shows how badly it bites on far longer samples. The drawdowns tell the same diversification story as the volatilities: AssetA's worst fall is from \$102 to \$101, $0.98\%$; AssetB's is from \$51.26 to \$51.00, $0.51\%$; and the portfolio, which rose on all four days, never fell below a previous high at all.
 
 \subsubsection*{Adjusted versus Raw Prices}
 \index{price adjustment for corporate actions}
 
-A raw closing price series records what a share traded for, which changes for reasons that are not gains or losses to the holder. In a 2-for-1 \textbf{stock split} each share becomes two, and the price halves overnight. On the \textbf{ex-dividend date}, the first day on which a buyer of the stock is no longer entitled to the coming dividend, the price drops by roughly the dividend\index{dividend}, which the existing holder receives in cash. Returns computed from raw prices count both as losses. Data vendors therefore publish an \textbf{adjusted price series} in which every price before such an event is multiplied by a factor: the split ratio (0.5 for a 2-for-1 split), and $1 - D/P$ for a dividend $D$, where $P$ is the close on the day before the ex-dividend date. Yahoo Finance, for example, applies these split and dividend multipliers following the standards of the Center for Research in Security Prices (CRSP). The code below applies both adjustments to AssetA, first imagining that its last two prices had been reported after a 2-for-1 split, then that the \$1 fall on January 8 was the stock going ex-dividend on a \$1.00 dividend:
+A raw closing price series records what a share traded for, which changes for reasons that are not gains or losses to the holder. In a 2-for-1 \textbf{stock split} each share becomes two, and the price halves overnight. On the \textbf{ex-dividend date}, the first day on which a buyer of the stock is no longer entitled to the coming dividend, the price drops by roughly the dividend\index{dividend}, which the existing holder receives in cash. Returns computed from raw prices count both as losses. Data vendors therefore publish an \textbf{adjusted price series} in which every price before such an event is multiplied by a factor: the split ratio (0.5 for a 2-for-1 split), and $1 - D/P$ for a dividend $D$, where $P$ is the close on the day before the ex-dividend date. Yahoo Finance, for example, applies these split and dividend multipliers following the standards of the Center for Research in Security Prices (CRSP). The code applies both adjustments to AssetA, imagining first that its last two prices were reported after a 2-for-1 split, then that its \$1 fall on January 8 was an ex-dividend drop on a \$1.00 dividend:
 
 \begin{verbatim}
 raw_a = pd.Series([100.00, 102.00, 101.00, 52.00, 51.50], index=prices.index)
@@ -665,11 +665,11 @@ print(round(103.00 / 104.00 - 1, 4),
 # -0.0096 0.0
 \end{verbatim}
 
-The raw series shows a $48.5\%$ crash on January 5 that never happened to anyone's wealth; the adjusted series recovers AssetA's true $2.97\%$ gain. In the dividend case the raw price return on January 8 is $-0.96\%$, but the holder's total return, $(103 + 1)/104 - 1$, is zero, which the adjusted series shows. Because the factor multiplies all earlier prices by the same constant, every earlier return is unchanged. Only the level of the old prices moves, and it moves again with each new dividend, which is why an adjusted price downloaded today will not match one downloaded last year even though the returns agree. Use adjusted prices for returns and performance measures, and raw prices for anything tied to the actual traded price, such as an order's limit price or an option's strike. The \texttt{yfinance} library used in this chapter's last exercise returns split- and dividend-adjusted prices in its \texttt{Close} column by default (\texttt{auto\_adjust=True}); pass \texttt{auto\_adjust=False} to see the raw close alongside the adjusted one.
+The raw series shows a $48.5\%$ crash on January 5 that never happened to anyone's wealth; the adjusted series recovers AssetA's true $2.97\%$ gain. In the dividend case the raw price return on January 8 is $-0.96\%$ while the holder's total return, $(103 + 1)/104 - 1$, is zero, which the adjusted series shows, but only because the price fell by exactly the dividend. In general the adjusted ex-dividend return is $P_{\text{ex}}/(P - D) - 1$, not the total return $(P_{\text{ex}} + D)/P - 1$, where $P_{\text{ex}}$ is the ex-dividend close, so $1 - D/P$ is a close approximation; the exact factor is $P_{\text{ex}}/(P_{\text{ex}} + D)$. Because the adjustment multiplies all earlier prices by the same constant, every earlier return is unchanged. Only the level of the old prices moves, and it moves again with each new dividend, which is why an adjusted price downloaded today will not match one downloaded last year even though the returns agree. Use adjusted prices for returns and performance measures, and raw prices for anything tied to the actual traded price, such as an order's limit price or an option's strike. The \texttt{yfinance} library used in this chapter's last exercise returns split- and dividend-adjusted prices in its \texttt{Close} column by default (\texttt{auto\_adjust=True}); with \texttt{auto\_adjust=False}, \texttt{Close} is adjusted for splits only and \texttt{Adj Close} for both.
 
 \section{Code That Holds Up}
 
-Code that produces the right number once is not the same as code that can be trusted, rerun, and handed to somebody else. This part covers performance, the errors financial data reliably provokes, the summary statistics worth computing, and the practices that make a result reproducible.
+Code that produces the right number once is not the same as code that can be trusted, rerun, and handed to somebody else. This section covers performance, the errors financial data reliably provokes, the summary statistics worth computing, and the practices that make a result reproducible.
 
 \subsection{Why Vectorization Matters: A Performance Comparison}
 \label{sec:vectorization-performance}\index{vectorization!performance comparison}
@@ -699,7 +699,7 @@ print(f"Loop: {loop_time:.4f}s, Vectorized: {vector_time:.4f}s, "
 # Loop: 0.0394s, Vectorized: 0.0010s, speedup: 39x
 \end{verbatim}
 
-Both approaches produce identical final values, but the vectorized version is roughly 39 times faster on this test (the figure is machine-dependent, but a factor of 10 to 100 is typical for this kind of calculation).
+Both approaches produce identical final values, but the vectorized version is roughly 39 times faster in the run shown (the figure varies with the run and the machine, but a factor of 10 to 100 is typical for this kind of calculation).
 The Python-level loop pays interpreter overhead (argument checking, dynamic type dispatch) on each of the 100,000 iterations, while \texttt{cumprod} executes the equivalent loop once, in compiled C code, over contiguous memory. The gap widens as the dataset grows, which is why vectorized NumPy and pandas operations are the default in financial code (Section~\ref{sec:python-challenges} returns to performance at scale). The calculation timed here is itself sequential: \texttt{cumprod} vectorizes it because NumPy has a built-in for a running product, and the deposit loop of Section~\ref{sec:python-control-flow} has a closed-form formula. Explicit loops are reserved for recursions with neither, such as the GARCH variance recursion of Chapter~\chnum{timeseries}.
 
 \subsection{Handling Errors and Common Pitfalls}\index{Python!error handling}
@@ -807,7 +807,7 @@ Several practical challenges recur when Python is used for financial analysis.
 
 \textbf{Nonstationarity and changing data schemas.} Return distributions, volatility regimes, and even the format of vendor data feeds change over time. Code written for one period's conventions may silently produce wrong answers, rather than an error, on a later period with a slightly different schema.
 
-\textbf{Performance at scale.} A script that works on five days of data for two assets may be far too slow on years of tick-by-tick data across thousands of instruments. Vectorized NumPy and pandas operations help, but some tasks require more specialized tools, such as columnar file formats, database systems, or distributed computing frameworks.
+\textbf{Performance at scale.} A script that works on five days of data for two assets may be far too slow on years of tick-by-tick data across thousands of instruments. Vectorized NumPy and pandas operations help, but some tasks need specialized tools: columnar file formats, databases, or distributed computing.
 
 \textbf{Environment and dependency drift.} A notebook that runs correctly today may fail in a year if underlying libraries change their behavior or drop older syntax, which is why pinning dependency versions and periodically re-validating old code are standard practice in production financial systems.
 
@@ -832,9 +832,9 @@ Fourth, every code example in this chapter was written to be checked, by hand, a
 \begin{enumerate}[exercises]
     \item Write a Python function that computes the future value of an investment given a price, an annual rate, and a number of years, and use it to verify the two examples in Section~\ref{sec:first-session}.
     \item Recreate the \texttt{prices} DataFrame from Section~\ref{sec:python-data-structures}, add a third asset, \texttt{AssetC}, with your own five prices, and compute its returns using \texttt{pct\_change()}.
-    \item\label{ex:python-portfolio-vol} Using the covariance formula for portfolio variance, compute the volatility of a portfolio with weights 0.7 on AssetA and 0.3 on AssetB, and check your answer against a direct computation on \texttt{portfolio\_returns}.
+    \item\label{ex:python-portfolio-vol} Using the covariance formula, compute the volatility of a portfolio with weights 0.7 on AssetA and 0.3 on AssetB, and check it against a direct computation on \texttt{portfolio\_returns}.
     \item Modify the data-cleaning example to simulate two consecutive missing values in AssetB, apply forward-fill, and discuss whether this is still a reasonable choice.
-    \item Plot the cumulative growth of \$1 invested in AssetA, AssetB, and the equally weighted portfolio on the same chart, and describe what the chart shows about diversification that the summary statistics alone do not.
+    \item Plot the cumulative growth of \$1 invested in AssetA, AssetB, and the equally weighted portfolio on one chart, and describe what it shows about diversification that summary statistics do not.
     \item Explain why a positive correlation between two assets would change the diversification benefit computed in Section~\ref{sec:worked-example}, and recompute the portfolio volatility assuming a correlation of $+0.90$ instead of $-0.896$, holding the individual volatilities fixed.
     \item Describe one concrete situation in which look-ahead bias could enter a Python backtesting script without the analyst noticing, and propose a coding practice that would prevent it.
     \item Rewrite the \texttt{classify\_return} function from Section~\ref{sec:python-control-flow} as a single list comprehension using a conditional expression, and verify it produces the same labels for the four AssetA returns.
@@ -846,8 +846,8 @@ Fourth, every code example in this chapter was written to be checked, by hand, a
     \item Add a second unit test, \texttt{test\_weights\_sum\_to\_one}, that asserts a portfolio's weights sum to $1.0$ within a small tolerance, and explain what kind of real coding mistake this test would catch that the variance-formula test would not.
     \item Using Section~\ref{sec:python-returns-risk}, compute AssetB's four log returns and verify that they sum to $\ln(52.02/50.00)$. Then compute the equally weighted portfolio's return on the second day three ways, as the average of the two simple returns, as the average of the two log returns, and as the log of the portfolio's gross return. Explain which of the three is the portfolio's simple return, which is its log return, and why the average of the two log returns equals neither.
     \item For the 70/30 portfolio of Exercise~\ref{ex:python-portfolio-vol}, compute the daily mean, the daily volatility, the annualized volatility, and the daily and annualized Sharpe ratios (risk-free rate zero). State the two assumptions behind the annualization, and use the approximation $1/\sqrt{\text{years of data}}$ to judge how much the annualized Sharpe ratio actually tells you.
-    \item Suppose AssetB paid a \$0.50 dividend and went ex-dividend on January 5, the day its price fell from \$51.26 to \$51.00. Compute that day's price return and total return, the dividend adjustment factor, and AssetB's maximum drawdown computed from raw and from adjusted prices. What does the comparison say about drawdowns measured on unadjusted data?
-    \item \textbf{Challenge (real data).} Download daily prices for two exchange-traded funds, the SPDR S\&P 500 ETF (\texttt{SPY}) and the iShares 20+ Year Treasury Bond ETF (\texttt{TLT}), from January 1, 2015 through December 31, 2024 with \texttt{yfinance} (\texttt{yf.download(["SPY", "TLT"], start="2015-01-01", end="2025-01-01")}, which returns adjusted prices). (a) Compute each fund's annualized mean return, annualized volatility, and annualized Sharpe ratio, using a constant risk-free rate of 2\% a year, and each fund's maximum drawdown. (b) Compute the 63-trading-day (roughly quarterly) rolling correlation between the two funds' daily returns, plot it, and describe how it changed over the decade, in particular after 2021. (c) Repeat part (a) with \texttt{auto\_adjust=False} and the raw \texttt{Close} column, and explain which fund's numbers move more, and why.
+    \item Suppose AssetB paid a \$0.50 dividend and went ex-dividend on January 5, the day its price fell from \$51.26 to \$51.00. Compute that day's price return, total return, adjustment factor $1 - D/P$, and adjusted return, and AssetB's maximum drawdown from raw and from adjusted prices. Why do the adjusted and total returns differ, and what do the drawdowns say about unadjusted data?
+    \item \textbf{Challenge (real data).} Download daily prices for two exchange-traded funds (ETFs), the SPDR S\&P 500 ETF (\texttt{SPY}) and the iShares 20+ Year Treasury Bond ETF (\texttt{TLT}), from January 1, 2015 through December 31, 2024 with \texttt{yfinance} (\texttt{yf.download(["SPY", "TLT"], start="2015-01-01", end="2025-01-01")}, which returns adjusted prices). (a) Compute each fund's annualized mean return, annualized volatility, and annualized Sharpe ratio, using a constant risk-free rate of 2\% a year, and each fund's maximum drawdown. (b) Compute the 63-trading-day (roughly quarterly) rolling correlation between the two funds' daily returns, plot it, and describe how it changed over the decade, in particular after 2021. (c) Repeat part (a) with \texttt{auto\_adjust=False} and the \texttt{Close} column (adjusted for splits only), and explain which fund's numbers move more, and why.
 \end{enumerate}
 
 \notocsection{Further Reading}

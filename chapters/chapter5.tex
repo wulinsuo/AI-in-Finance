@@ -32,7 +32,7 @@ It then introduces two ways of estimating the discount rate these formulas depen
 
 \section{Discounting and Fixed Income}
 
-Every valuation in this book reduces to moving cash across time and charging for the privilege. This part develops that machinery on the instruments where it is cleanest, then asks what happens to a bond's price when the rate used to discount it moves.
+Every valuation in this book reduces to moving cash across time and charging for the privilege. This section develops that machinery on the instruments where it is cleanest, then asks what happens to a bond's price when the rate used to discount it moves.
 
 \subsection{The Time Value of Money, Revisited}\index{time value of money}
 
@@ -67,7 +67,11 @@ Year $t$ & Cash flow & Discount factor $(1+y)^{-t}$ & Present value \\
 
 The bond trades below its \$1,000 face value because the market yield (7\%) exceeds the coupon rate (5\%); an investor demands compensation via a lower purchase price. The \textbf{yield to maturity}\index{yield to maturity} is, conversely, the single discount rate $y$ that makes the present value of the promised cash flows equal to the observed market price; beyond the simplest cases this equation has no convenient closed-form solution and is instead solved numerically (for example with a root-finding routine such as \texttt{scipy.optimize.brentq}).
 
-This inverse relationship between price and yield\index{interest rate risk} is one of the most important facts in fixed income and the reason bond portfolios carry interest-rate risk. The sensitivity of price to yield is commonly summarized by \textbf{duration}\index{duration}, a weighted average of the times at which cash flows are received, weighted by the present value of each cash flow. For the bond in Table~\ref{tab:bond_pricing}, the (Macaulay) duration is approximately 2.86 years\index{duration!Macaulay}, close to but less than the 3-year maturity, because part of the value comes from the earlier coupon payments.
+This inverse relationship between price and yield\index{interest rate risk} is one of the most important facts in fixed income and the reason bond portfolios carry interest-rate risk. The sensitivity of price to yield is commonly summarized by \textbf{duration}\index{duration}, a weighted average of the times at which cash flows are received, weighted by the present value of each cash flow. For the bond in Table~\ref{tab:bond_pricing}, the (Macaulay) duration weights each year by its present value's share of the price,
+\begin{equation*}
+D_{\text{Mac}} = \frac{1 \times 46.73 + 2 \times 43.67 + 3 \times 857.11}{947.51} \approx 2.86 \text{ years},
+\end{equation*}
+\index{duration!Macaulay}close to but less than the 3-year maturity, because part of the value comes from the earlier coupon payments.
 
 \subsubsection*{Pricing Default Risk}\index{bond pricing!default risk}
 
@@ -75,23 +79,25 @@ The formula above assumes the promised cash flows arrive with certainty, a reaso
 
 Consider a simplified one-year, zero-coupon corporate bond with face value \$1,000, a risk-free rate of $r_f=4\%$, an estimated one-year probability of default $p=3\%$\index{probability of default (PD)}, and a recovery rate of $40\%$ of face value if default occurs\index{recovery rate} (that is, bondholders recover \$400 per \$1,000 of face value in default). The expected payoff at maturity is
 \begin{equation*}
-\mathbb{E}[\text{Payoff}] = (1-p)(\$1{,}000) + p(0.40)(\$1{,}000) = 0.97(1{,}000) + 0.03(400) = \$982,
+\mathbb{E}[\text{Payoff}] = (1-p) \times \$1{,}000 + p \times 0.40 \times \$1{,}000 = 0.97 \times 1{,}000 + 0.03 \times 400 = \$982,
 \end{equation*}
 and discounting this expected payoff at the risk-free rate gives a price of
 \begin{equation*}
 P = \frac{982}{1.04} \approx \$944.23.
 \end{equation*}
-Equivalently, this can be expressed as a \textbf{credit spread} added to the risk-free rate\index{credit spread!and default probability}\index{bond pricing!credit-risk-adjusted}: for small default probabilities, the required credit spread is approximately
-$$p \times (1-\text{recovery rate}) = 0.03 \times 0.60 = 1.8\%,$$
+Equivalently, this can be expressed as a \textbf{credit spread} added to the risk-free rate\index{credit spread!and default probability}\index{bond pricing!credit-risk-adjusted}: a spread $s$ such that discounting the promised \$1{,}000 at $r_f + s$ gives the same price. The expected payoff is the face value times $1 - p(1-\text{recovery rate})$, so $s$ solves $1 + r_f + s = (1+r_f)/[1 - p(1-\text{recovery rate})]$. For small $p$, using $1/(1-x) \approx 1 + x$ and dropping the small product of $r_f$ and $p(1-\text{recovery rate})$, the required credit spread is approximately
+$$s \approx p \times (1-\text{recovery rate}) = 0.03 \times 0.60 = 1.8\%,$$
 giving a corporate bond yield of roughly $4\% + 1.8\% = 5.8\%$ and an approximate price of $1{,}000/1.058 \approx \$945.18$, close to but not identical to the expected-cash-flow price, since the credit-spread shortcut is itself an approximation. Both approaches price default risk the same way: by widening the discount rate, or equivalently shrinking the expected cash flow, relative to a risk-free bond with the same promised payments. The size of the adjustment depends on the probability of default and the severity of loss, the two quantities Chapter~\chnum{creditrisk}'s credit models are built to estimate. Discounting the expected payoff at the risk-free rate is exact only when $p$ is a risk-neutral probability, of the kind Section~\ref{sec:valuation-binomial} introduces; with a historical, real-world default probability, the compensation investors demand for bearing default risk makes the market price lower than this calculation gives.
 
 \subsection{Interest Rate Risk: Using Duration to Approximate Price Changes}
 \label{sec:valuation-duration}\index{interest rate risk!duration approximation}
 
 Duration is not just a descriptive statistic; it is the basis of a widely used first-order approximation for how a bond's
-price responds to a change in yield. \textbf{Modified duration} is defined as\index{duration!modified}
-$$D_{\text{mod}} = \frac{D_{\text{Mac}}}{(1+y)},$$
-and the approximate percentage price change for a small yield change $\Delta y$ is\index{duration!price approximation}
+price responds to a change in yield. Write $CF_t$ for the bond's cash flow in year $t$ (the coupon, plus the face value at $t=n$). Differentiating Equation~\eqref{eq:valuation-bond-price} term by term gives
+$$\frac{dP}{dy} = -\sum_{t=1}^{n} \frac{t\,CF_t}{(1+y)^{t+1}} = -\frac{D_{\text{Mac}}\,P}{1+y},$$
+since $\sum_t t\,CF_t/(1+y)^t$ is the present-value-weighted sum of the cash-flow times, which is $D_{\text{Mac}}$ times the price. The price sensitivity per unit of price is therefore the \textbf{modified duration}\index{duration!modified}
+$$D_{\text{mod}} = -\frac{1}{P}\frac{dP}{dy} = \frac{D_{\text{Mac}}}{1+y},$$
+and the first-order approximate percentage price change for a small yield change $\Delta y$ is\index{duration!price approximation}
 \begin{equation}
 \frac{\Delta P}{P} \approx -D_{\text{mod}} \, \Delta y.\label{eq:valuation-duration}
 \end{equation}
@@ -101,7 +107,7 @@ For the bond in Table~\ref{tab:bond_pricing}, whose Macaulay duration of 2.86 ye
 \end{equation*}
 Repricing the bond exactly at $y=8\%$ using the original present-value formula gives $P_{\text{new}} = \$922.69$, so the duration approximation is off by about \$0.46, understating the price. If instead the yield falls from 7\% to 5\% ($\Delta y = -0.02$), the approximation gives $P_{\text{new}} \approx \$998.08$, while the exact price is $P_{\text{new}} = \$1{,}000.00$ (at $y=5\%$, the yield equals the coupon rate, so the bond prices exactly at par). In both directions the approximation understates the true price, an effect known as \textbf{convexity}\index{convexity}: the price--yield relationship curves upward, so a linear approximation always predicts too low a price, whether yields rise or fall. Duration is adequate for small yield changes; for larger moves, or where precision matters, convexity adjustments or full repricing are used.
 
-Convexity can be estimated directly from three prices, the price today and the prices after a small yield increase and decrease, using
+As a number, convexity is the second derivative scaled by price, $(1/P)\,d^2P/dy^2$, the coefficient of the next term in the same Taylor expansion of $P(y)$. It can be estimated directly from three prices, the price today and the prices after a small yield increase and decrease, using the second difference
 \begin{equation*}
 \text{Convexity} \approx \frac{P_{+} + P_{-} - 2P_0}{P_0 (\Delta y)^2},
 \end{equation*}
@@ -111,16 +117,16 @@ and the second-order (duration-plus-convexity) approximation to the price change
 \end{equation*}
 Using $P_0 = \$947.5137$ ($y{=}7\%$), $P_{+} = \$922.6871$ ($y{=}8\%$), and $P_{-} = \$973.2699$ ($y{=}6\%$), carried to four decimals because the numerator is a small difference of large numbers,
 \begin{equation*}
-\text{Convexity} \approx \frac{922.6871 + 973.2699 - 2(947.5137)}{947.5137 \,(0.01)^2} = \frac{0.9296}{0.0947514} \approx 9.81.
+\text{Convexity} \approx \frac{922.6871 + 973.2699 - 2 \times 947.5137}{947.5137 \times (0.01)^2} = \frac{0.9296}{0.0947514} \approx 9.81.
 \end{equation*}
 Plugging in the cent-rounded prices \$922.69, \$973.27, and \$947.51 instead gives 9.92: rounding each price by less than half a cent moves the numerator from 0.9296 to 0.94, about one percent, a small-scale warning about numerical second differences that applies equally to the finite-difference Greeks of later chapters.
 Adding the convexity term to the earlier duration-only forecast for a rise to $y=8\%$ gives
 \begin{equation*}
-P_{\text{new}} \approx 947.51\left(1 - 2.6685(0.01) + \frac{1}{2}(9.81)(0.01)^2\right) \approx \$922.69,
+P_{\text{new}} \approx 947.51 \times \left(1 - 2.6685 \times 0.01 + \frac{1}{2} \times 9.81 \times (0.01)^2\right) \approx \$922.69,
 \end{equation*}
-which matches the exact repriced value to the penny, against \$922.23 from duration alone. Duration captures the slope of the price--yield relationship and convexity its curvature; using both is standard practice whenever a fixed-income portfolio's risk is measured precisely, for example in the value-at-risk calculations of Chapter~\chnum{marketrisk}. Figure~\ref{fig:price_yield} shows the three prices over a much wider range of yields: the duration line lies below the exact price on both sides of 7\%, missing it by as much as \$25.50 at a zero yield, while the duration-plus-convexity curve stays within \$2.72 of it throughout.
+which matches the exact repriced value to the penny, against \$922.23 from duration alone. Duration captures the slope of the price--yield relationship and convexity its curvature; using both is standard practice whenever a fixed-income portfolio's risk is measured precisely, for example in the value-at-risk calculations of Chapter~\chnum{marketrisk}. Figure~\ref{fig:price_yield} shows the three prices over a much wider range of yields, with the error of duration alone shaded: the duration line lies below the exact price on both sides of 7\%, missing it by as much as \$25.50 at a zero yield, while the duration-plus-convexity curve stays within \$2.72 of it throughout.
 
-\begin{bookfigure}[htbp]{Price of Table~\ref{tab:bond_pricing}'s bond against its yield, with both approximations at $y = 7\%$; shading marks the error of duration alone}{fig:price_yield}
+\begin{bookfigure}[htbp]{Price of Table~\ref{tab:bond_pricing}'s bond against its yield, with its duration and duration-plus-convexity approximations at $y = 7\%$}{fig:price_yield}
     \begin{tikzpicture}[yscale=1.25]
         \fill[bkB!18, domain=0:0.14, samples=60, variable=\t]
             plot ({50*\t}, {(50/(1+\t) + 50/(1+\t)^2 + 1050/(1+\t)^3 - 750)/80})
@@ -159,7 +165,7 @@ D_{\text{portfolio}} = \sum_i w_i D_i,
 \end{equation*}
 where $w_i$ is the fraction of portfolio market value invested in bond $i$, the same weighted-average structure used for portfolio return in Chapter~\chnum{python}. Suppose a portfolio holds 60\% of its market value in the 3-year bond from Table~\ref{tab:bond_pricing} and 40\% in a 5-year zero-coupon bond priced at a 7\% yield\index{zero-coupon bond}. A zero-coupon bond has a single cash flow, so its duration equals its maturity, 5 years. Using the coupon bond's full-precision duration of 2.8553 years rather than the rounded 2.86, the portfolio duration is
 \begin{equation*}
-D_{\text{portfolio}} = 0.6(2.8553) + 0.4(5.0) \approx 3.71 \text{ years}.
+D_{\text{portfolio}} = 0.6 \times 2.8553 + 0.4 \times 5.0 \approx 3.71 \text{ years}.
 \end{equation*}
 This single number lets a portfolio manager approximate the effect of a parallel rate shift on the whole portfolio with the modified-duration approximation, without repricing each bond, which matters for portfolios with hundreds of positions. Managing duration, for example by shifting the mix of short- and long-maturity bonds toward a target, is one of the most basic fixed-income risk management techniques, and it reappears in the market risk measures of Chapter~\chnum{marketrisk}.
 
@@ -179,11 +185,11 @@ Yield & 4.2\% & 4.4\% & 4.8\% & 5.2\% & 5.5\% \\
 
 An upward-sloping curve like the one in Table~\ref{tab:yield_curve} is the most common shape historically and is usually attributed to two effects: investors demand a higher yield for the greater interest-rate risk of a longer-maturity bond (a \textbf{term premium}), and the market may expect short-term rates to rise, which raises long-term yields today. When the curve inverts, with short-term yields above long-term yields, the market is often read as expecting rate cuts, typically because it anticipates an economic slowdown. That is why inversions are watched as a potential recession indicator, the kind of macroeconomic time-series relationship studied in Chapter~\chnum{timeseries}.
 
-Once a full yield curve is available, each cash flow should in principle be discounted at the \textbf{spot rate} for its own maturity\index{spot rate}\index{term structure of interest rates!spot rates}, not at the bond's yield to maturity, which is a complex weighted average of those spot rates. The distinction matters most for bonds with cash flows spread over a long horizon and is central to pricing and hedging any rate-sensitive instrument precisely; the single-rate approximation used in the rest of this chapter is adequate for building intuition.
+Once a full yield curve is available, each cash flow should in principle be discounted at the \textbf{spot rate} for its own maturity\index{spot rate}\index{term structure of interest rates!spot rates}, the yield on a zero-coupon bond that pays only on that date, not at the bond's yield to maturity, which is a complex weighted average of those spot rates. The distinction matters most for bonds with cash flows spread over a long horizon and is central to pricing and hedging any rate-sensitive instrument precisely; the single-rate approximation used in the rest of this chapter is adequate for building intuition.
 
 \weheading{\subsubsection*}{forward-rates}{Extracting Forward Rates from the Spot Curve}\index{term structure of interest rates!forward rates}
 
-Treat the yields in Table~\ref{tab:yield_curve} as spot rates, which apply to borrowing or lending that starts today. A \textbf{forward rate}\index{forward rate} is the rate, determined today from the current spot curve, for a loan that starts at a future date and ends at a later one, and no-arbitrage pins it down by the same replication logic as Chapter~\chnum{markets}'s no-arbitrage bond example. Investing for two years at the 2-year spot rate must pay the same as investing for one year at the 1-year spot rate and then reinvesting for a second year at the rate that can be locked in today for that year,
+For simplicity, treat the yields in Table~\ref{tab:yield_curve} as spot rates, and write $y_t$ for the $t$-year rate; a spot rate applies to borrowing or lending that starts today. A \textbf{forward rate}\index{forward rate} is the rate agreed today for a loan that starts at a future date and ends at a later one. The current spot curve determines it, through the same replication logic as Chapter~\chnum{markets}'s no-arbitrage bond example. Investing for two years at the 2-year spot rate must pay the same as investing for one year at the 1-year spot rate and then reinvesting for a second year at the forward rate $f_{1,2}$, the rate that can be locked in today for that second year,
 \begin{equation}
 (1+y_2)^2 = (1+y_1)(1+f_{1,2}) \quad\Longrightarrow\quad f_{1,2} = \frac{(1+y_2)^2}{1+y_1} - 1.\label{eq:valuation-forward-rate}
 \end{equation}
@@ -199,7 +205,7 @@ again above both the 2-year and 5-year spot rates, consistent with the curve's c
 
 \section{Valuing Equity}
 
-An equity claim has no maturity and no promised payment, so its value depends entirely on what is expected of it and on the rate demanded in exchange. This part covers where that rate comes from and the two families of method built on it.
+An equity claim has no maturity and no promised payment, so its value depends entirely on what is expected of it and on the rate demanded in exchange. This section covers where that rate comes from and the two families of method built on it.
 
 \subsection{The Cost of Capital: CAPM and WACC}\index{capital asset pricing model (CAPM)}
 \label{sec:wacc}\index{cost of capital}
@@ -229,12 +235,12 @@ r_f &= 4\%, & \text{Market risk premium} &= 6\%, \\
 \end{align*}
 where the pretax cost of debt is read off Meridian's own statements rather than assumed: Year 2 interest expense of \$4.0 million on the \$58.0 million of debt outstanding at year end. Dividing by year-end debt gives the rate on the debt Meridian carries into the valuation period, if its interest bill stays at \$4.0 million, as Chapter~\chnum{statements}'s Year 3 forecast assumes. It is not the rate Meridian paid during Year 2: its debt rose from \$46.0 million to \$58.0 million over the year and interest accrues on the balance outstanding, so measured against the average balance of \$52.0 million the rate was $4.0/52.0 \approx 7.69\%$. Either figure is a proxy, read off the accounts, for the yield on new debt of similar risk, and the forward-looking one is the one that belongs in a discount rate. A rate nearly three percentage points above the risk-free rate is what one would expect for a firm whose Altman Z$'$-score places it in the gray zone (Chapter~\chnum{statements}). Then
 \begin{equation*}
-r_e = 0.04 + 1.2(0.06) = 11.2\%, \qquad r_d^{\text{after-tax}} = 0.0690(1-0.25) \approx 5.17\%,
+r_e = 0.04 + 1.2 \times 0.06 = 11.2\%, \qquad r_d^{\text{after-tax}} = 0.0690 \times (1-0.25) \approx 5.17\%,
 \end{equation*}
 \begin{equation*}
-\text{WACC} = \frac{54.0}{112.0}(11.2\%) + \frac{58.0}{112.0}(5.17\%) \approx 0.482(11.2\%) + 0.518(5.17\%) \approx 8.08\%.
+\text{WACC} = \frac{54.0}{112.0} \times 11.2\% + \frac{58.0}{112.0} \times 5.17\% \approx 0.482 \times 11.2\% + 0.518 \times 5.17\% \approx 8.08\%.
 \end{equation*}
-Book equity stands in for $E$ because Meridian's shares have no market price in this example; Section~\ref{sec:valuation-meridian} returns to what changes when a market-based equity value is used instead. This WACC of 8.08\%, close to the 8\% assumed in Chapter~\chnum{statements}'s economic-profit example, is the discount rate for Meridian's free-cash-flow valuation and the one that belongs in the economic-profit formula, $\text{Invested capital} \times (\text{ROIC} - \text{WACC})$. A firm earning a return on invested capital below its WACC of 8.08\% destroys value even while reporting positive accounting profit. WACC is also sensitive to its inputs\index{beta!assumed versus estimated}: a beta of 1.5 instead of 1.2 would raise the cost of equity to $0.04+1.5(0.06)=13\%$ and the WACC to roughly $8.95\%$, and pricing the debt at the average-balance rate of 7.69\% would raise the WACC to 8.39\%. This is the discount-rate uncertainty flagged as a challenge later in this chapter.
+Book equity stands in for $E$ because Meridian's shares have no market price in this example; Section~\ref{sec:valuation-meridian} returns to what changes when a market-based equity value is used instead. This WACC of 8.08\%, close to the 8\% assumed in Chapter~\chnum{statements}'s economic-profit example, is the discount rate for Meridian's free-cash-flow valuation and the one that belongs in the economic-profit formula, $\text{Invested capital} \times (\text{ROIC} - \text{WACC})$. A firm earning a return on invested capital below its WACC of 8.08\% destroys value even while reporting positive accounting profit. WACC is also sensitive to its inputs\index{beta!assumed versus estimated}: a beta of 1.5 instead of 1.2 would raise the cost of equity to $0.04+1.5 \times 0.06=13\%$ and the WACC to roughly $8.95\%$, and pricing the debt at the average-balance rate of 7.69\% would raise the WACC to 8.39\%. This is the discount-rate uncertainty flagged as a challenge later in this chapter.
 
 \subsection{The Dividend Discount Model for Equities}\index{dividend discount model (DDM)}
 \label{sec:valuation-ddm}
@@ -243,7 +249,7 @@ Equity valuation follows the same discounting logic but applies it to an infinit
 \begin{equation}
 P_0 = \frac{D_1}{r - g},\label{eq:valuation-gordon}
 \end{equation}
-where $D_1$ is the dividend expected next year, $r$ is the required rate of return on equity, and $g < r$ is the assumed constant long-run growth rate of dividends. For example, if a firm is expected to pay a dividend of $D_1 = \$3.00$ next year, investors require a return of $r = 9\%$, and dividends are expected to grow at $g = 4\%$ per year indefinitely, the model implies a fair price of
+where $D_1$ is the dividend expected next year, $r$ is the required rate of return on equity, and $g < r$ is the assumed constant long-run growth rate of dividends. The formula is the sum of the geometric series $\sum_{t=1}^{\infty} D_1(1+g)^{t-1}/(1+r)^t$, whose ratio $(1+g)/(1+r)$ is below one only when $g < r$. For example, if a firm is expected to pay a dividend of $D_1 = \$3.00$ next year, investors require a return of $r = 9\%$, and dividends are expected to grow at $g = 4\%$ per year indefinitely, the model implies a fair price of
 \begin{equation*}
 P_0 = \frac{3.00}{0.09 - 0.04} = \frac{3.00}{0.05} = \$60.00.
 \end{equation*}
@@ -257,9 +263,9 @@ For example, suppose a firm's most recent dividend was $D_0 = \$3.00$, it is exp
 \begin{align*}
 D_1 &= \$3.36, & D_2 &= \$3.76, & D_3 &= \$4.21,
 \end{align*}
-with a combined present value of \$9.50. The terminal value at the end of year 3, computed from the unrounded $D_3 = 3.00(1.12)^3 = 4.2148$, is
+with a combined present value of \$9.50. The terminal value at the end of year 3, computed from the unrounded $D_3 = 3.00 \times (1.12)^3 = 4.2148$, is
 \begin{equation*}
-\frac{D_3(1+g_2)}{r-g_2} = \frac{4.2148(1.04)}{0.05} \approx \$87.67,
+\frac{D_3(1+g_2)}{r-g_2} = \frac{4.2148 \times 1.04}{0.05} \approx \$87.67,
 \end{equation*}
 which has a present value of \$67.70. Adding the two pieces gives
 \begin{equation*}
@@ -280,13 +286,13 @@ This is a growing perpetuity with zero growth\index{perpetuity!growing perpetuit
 
 Every method so far is an \textbf{absolute valuation} method: it estimates intrinsic value from a model of the security's cash flows. \textbf{Relative valuation} instead prices an asset by how similar assets are currently priced, using a \textbf{valuation multiple}.
 
-The most common multiple for valuing an entire business is enterprise value to EBITDA\index{relative valuation!EV/EBITDA}\index{enterprise value}\index{EBITDA} (earnings before interest, taxes, depreciation, and amortization), since EBITDA approximates operating cash flow before financing and accounting choices and \textbf{enterprise value} (the value of both debt and equity claims combined) is capital-structure-neutral, unlike equity value alone. The method has three steps: compute the target firm's EBITDA, multiply it by a multiple observed for comparable, publicly traded firms, and then back out the implied equity value by subtracting \textbf{net debt} (total debt minus cash).
+The most common multiple for valuing an entire business is enterprise value to EBITDA\index{relative valuation!EV/EBITDA}\index{enterprise value}\index{EBITDA} (earnings before interest, taxes, depreciation, and amortization), since EBITDA approximates operating cash flow before financing and accounting choices and \textbf{enterprise value} (the value of the operating business: the combined value of the debt and equity claims less the firm's cash, since EBITDA leaves out any income the cash earns) is capital-structure-neutral, unlike equity value alone. The method has three steps: compute the target firm's EBITDA, multiply it by a multiple observed for comparable, publicly traded firms, and then back out the implied equity value by subtracting \textbf{net debt} (total debt minus cash).
 
-Applying this to Meridian Fabrication: EBITDA is EBIT plus depreciation and amortization\index{Meridian Fabrication Inc.!valuation}, $16.0 + 8.0 = \$24.0$ million. Suppose comparable industrial parts manufacturers currently trade at an EV/EBITDA multiple of $6.5\times$. The implied enterprise value is
+Applying this to Meridian Fabrication: EBITDA is EBIT plus depreciation and amortization\index{Meridian Fabrication Inc.!valuation}, which Chapter~\chnum{statements}'s Year 2 income statement gives as \$16.0 million and \$8.0 million, so $16.0 + 8.0 = \$24.0$ million. Suppose comparable industrial parts manufacturers currently trade at an EV/EBITDA multiple of $6.5\times$. The implied enterprise value is
 \begin{equation*}
 EV = \text{EBITDA} \times \text{Multiple} = 24.0 \times 6.5 = \$156.0 \text{ million}.
 \end{equation*}
-Net debt is total debt minus cash, $58.0 - 9.0 = \$49.0$ million, so the implied equity value is
+Net debt is Year 2's total debt minus its cash balance of \$9.0 million, $58.0 - 9.0 = \$49.0$ million, so the implied equity value is
 \begin{equation*}
 \text{Equity value} = EV - \text{Net debt} = 156.0 - 49.0 = \$107.0 \text{ million}.
 \end{equation*}
@@ -312,7 +318,7 @@ Binomial or Black--Scholes--Merton & Options and other nonlinear payoffs & Under
 
 \section{Option Pricing}
 
-An option's payoff is not linear in the underlying price, which makes discounting an expected value the wrong tool. This part builds the replication argument that replaces it, works it up to Black--Scholes--Merton, and follows the consequences into risk measurement and corporate decisions.
+An option's payoff is not linear in the underlying price, which makes discounting an expected value the wrong tool. This section builds the replication argument that replaces it, works it up to Black--Scholes--Merton, and follows the consequences into risk measurement and corporate decisions.
 
 \subsection{No-Arbitrage Pricing and the Binomial Option Model}
 \label{sec:valuation-binomial}\index{no-arbitrage pricing!binomial model}
@@ -344,29 +350,29 @@ Figure~\ref{fig:option_payoffs} plots both payoffs as a function of the terminal
 
 Options are therefore priced by constructing a \textbf{replicating portfolio} of the underlying asset and a risk-free bond\index{underlying asset} that produces the same payoff in every future state, and then invoking the no-arbitrage principle of Chapter~\chnum{markets}: two portfolios with identical payoffs must have the same price today.
 
-The simplest version of this argument is the \textbf{one-step binomial model}\index{binomial option pricing model}. Suppose a stock currently trades at $S_0 = \$50$ and, over one period, either rises to $S_0 u$ or falls to $S_0 d$, with $u=1.2$ and $d=0.9$. A risk-free investment over the same period grows by a gross factor $R = 1+r_f = 1.04$. Consider a call option struck at $K=\$50$. The stock will be worth $S_u = 60$ or $S_d = 45$, so the call will be worth $C_u = \max(60-50,0) = \$10$ or $C_d = \max(45-50,0) = \$0$. No-arbitrage pricing does not need the stock's real-world probability of rising or falling. It builds instead a portfolio that pays exactly what the call pays in both states: buy $(C_u - C_d)/(S_u - S_d) = 10/15 = 0.6667$ shares and borrow $0.6667 \times 45/1.04 \approx \$28.85$ at the risk-free rate. After one period the portfolio is worth $0.6667 \times 60 - 30 = \$10$ in the up state and $0.6667 \times 45 - 30 = \$0$ in the down state, exactly the call's payoffs, so the call must cost what the portfolio costs today, $0.6667 \times 50 - 28.85 \approx \$4.49$. The same price can be written as a discounted expectation under the \textbf{risk-neutral probability}
+The simplest version of this argument is the \textbf{one-step binomial model}\index{binomial option pricing model}. Suppose a stock currently trades at $S_0 = \$50$ and, over one period, either rises to $S_0 u$ or falls to $S_0 d$, with $u=1.2$ and $d=0.9$. A risk-free investment over the same period grows by a gross factor $R = 1+r_f = 1.04$. Consider a call option struck at $K=\$50$. The stock will be worth $S_u = 60$ or $S_d = 45$, so the call will be worth $C_u = \max(60-50,0) = \$10$ or $C_d = \max(45-50,0) = \$0$. No-arbitrage pricing does not need the stock's real-world probability of rising or falling. It builds instead a portfolio that pays exactly what the call pays in both states. Holding $h$ shares and borrowing $B$ at the risk-free rate pays $hS_u - RB$ in the up state and $hS_d - RB$ in the down state; setting these equal to $C_u$ and $C_d$ and subtracting one equation from the other gives $h = (C_u - C_d)/(S_u - S_d) = 10/15 = 0.6667$ shares, and the down-state equation then gives $B = (hS_d - C_d)/R = 0.6667 \times 45/1.04 \approx \$28.85$. After one period the portfolio is worth $0.6667 \times 60 - 30 = \$10$ in the up state and $0.6667 \times 45 - 30 = \$0$ in the down state, exactly the call's payoffs, so the call must cost what the portfolio costs today, $hS_0 - B = 0.6667 \times 50 - 28.85 \approx \$4.49$. Substituting the expressions for $h$ and $B$ into $hS_0 - B$ and collecting the terms in $C_u$ and $C_d$ writes the same price as a discounted expectation under the \textbf{risk-neutral probability}
 \begin{equation}
 q = \frac{R-d}{u-d} = \frac{1.04-0.9}{1.2-0.9} = 0.467,\label{eq:valuation-risk-neutral-q}
 \end{equation}
 so that
 \begin{equation}
-C_0 = \frac{1}{R}[q\,C_u + (1-q)\,C_d] = \frac{1}{1.04}[0.467(10) + 0.533(0)] \approx \$4.49.\label{eq:valuation-binomial-call}
+C_0 = \frac{1}{R}[q\,C_u + (1-q)\,C_d] = \frac{1}{1.04}[0.467 \times 10 + 0.533 \times 0] \approx \$4.49.\label{eq:valuation-binomial-call}
 \end{equation}
-The probability $q$ is not the investor's real-world belief about the probability of an up-move; it is the probability implied by the no-arbitrage condition, which is why this is called \textbf{risk-neutral pricing}\index{risk-neutral pricing}. The same logic extends, by adding more steps and shrinking the time interval, to the continuous-time model presented next.
+The probability $q$ is not the investor's real-world belief about the probability of an up-move; it is the probability implied by the no-arbitrage condition, the one under which the stock itself is expected to earn the risk-free rate, $qu + (1-q)d = R$, which is why this is called \textbf{risk-neutral pricing}\index{risk-neutral pricing}. The same logic extends, by adding more steps and shrinking the time interval, to the continuous-time model presented next.
 
 \subsubsection*{Extending to Two Steps}\index{binomial option pricing model!two steps}
 
-A single step is enough to introduce the mechanics, but a multi-step tree whose up- and down-moves are calibrated to the underlying's volatility is what converges to the Black--Scholes--Merton\index{Black--Scholes--Merton model} price, as the companion notebook shows for trees of up to 5,000 steps. Extending the same stock and option to two periods, each still with $u=1.2$, $d=0.9$, $R=1.04$, produces three possible terminal prices: $S_{uu} = 50(1.2)^2 = \$72$, $S_{ud} = 50(1.2)(0.9) = \$54$, and $S_{dd} = 50(0.9)^2 = \$40.50$, with call payoffs $C_{uu} = \$22$, $C_{ud} = \$4$, and $C_{dd} = \$0$. The risk-neutral probability $q=0.467$ is unchanged, since it depends only on $u$, $d$, and $R$, not on the number of steps, so the tree is solved by working backward one period at a time:
+A single step is enough to introduce the mechanics, but a multi-step tree whose up- and down-moves are calibrated to the underlying's volatility is what converges to the Black--Scholes--Merton\index{Black--Scholes--Merton model} price, as the companion notebook shows for trees of up to 5,000 steps. Extending the same stock and option to two periods, each still with $u=1.2$, $d=0.9$, $R=1.04$, produces three possible terminal prices: $S_{uu} = 50 \times (1.2)^2 = \$72$, $S_{ud} = 50 \times 1.2 \times 0.9 = \$54$, and $S_{dd} = 50 \times (0.9)^2 = \$40.50$, with call payoffs $C_{uu} = \$22$, $C_{ud} = \$4$, and $C_{dd} = \$0$. The risk-neutral probability $q=0.467$ is unchanged, since it depends only on $u$, $d$, and $R$, not on the number of steps, so the tree is solved by working backward one period at a time:
 \begin{equation*}
-C_u = \frac{1}{R}[q\,C_{uu} + (1-q)\,C_{ud}] = \frac{1}{1.04}[0.467(22) + 0.533(4)] \approx \$11.92,
+C_u = \frac{1}{R}[q\,C_{uu} + (1-q)\,C_{ud}] = \frac{1}{1.04}[0.467 \times 22 + 0.533 \times 4] \approx \$11.92,
 \qquad C_d = \frac{1}{R}[q\,C_{ud} + (1-q)\,C_{dd}] \approx \$1.79,
 \end{equation*}
 \begin{equation*}
 C_0 = \frac{1}{R}[q\,C_u + (1-q)\,C_d] \approx \$6.27.
 \end{equation*}
-Neither this two-step price of \$6.27 nor the one-step \$4.49 should be compared with the Black--Scholes--Merton price of \$6.88 computed later: the hand tree's $u$ and $d$ imply a lower volatility than the 30\% the Black--Scholes--Merton example uses, so moving from one step to two with $u$ and $d$ fixed illustrates backward induction, not convergence. Convergence requires each step's moves to be calibrated to the same annualized volatility.
+Neither this two-step price of \$6.27 nor the one-step \$4.49 should be compared with the Black--Scholes--Merton price of \$6.88 computed later: the hand tree's $u$ and $d$ imply a lower volatility than the 30\% the Black--Scholes--Merton example uses (a one-year step at $\sigma = 30\%$ would need $u = e^{0.30} \approx 1.350$ and $d = e^{-0.30} \approx 0.741$ in the parametrization introduced next), so moving from one step to two with $u$ and $d$ fixed illustrates backward induction, not convergence. Convergence requires each step's moves to be calibrated to the same annualized volatility.
 
-The $u=1.2$ and $d=0.9$ above were chosen for hand computation. A tree with any number of steps instead derives $u$ and $d$ from the annualized volatility using the \textbf{Cox--Ross--Rubinstein (CRR)}\index{Cox--Ross--Rubinstein (CRR) parametrization}\index{binomial option pricing model!Cox--Ross--Rubinstein parametrization} parametrization $u=e^{\sigma\sqrt{\Delta t}}$, $d=1/u$, where $\Delta t$ is the length of one step, so every tree reflects the same annualized volatility $\sigma$. Table~\ref{tab:binomial_convergence} prices the same at-the-money call ($S_0=K=\$50$, $r=4\%$, $\sigma=30\%$, $T=1$ year) with CRR trees of increasing size; the price oscillates as it converges, and the error shrinks from \$1.40 at one step to under \$0.001 by 5,000 steps, confirming that Black--Scholes--Merton is the limit of the discrete tree as the step size shrinks to zero.
+The $u=1.2$ and $d=0.9$ above were chosen for hand computation. A tree with any number of steps instead derives $u$ and $d$ from the annualized volatility using the \textbf{Cox--Ross--Rubinstein (CRR)}\index{Cox--Ross--Rubinstein (CRR) parametrization}\index{binomial option pricing model!Cox--Ross--Rubinstein parametrization} parametrization $u=e^{\sigma\sqrt{\Delta t}}$, $d=1/u$, where $\Delta t$ is the length of one step. Each step then moves the log price up or down by $\sigma\sqrt{\Delta t}$, a variance of about $\sigma^2\Delta t$ per step, and over the $T/\Delta t$ steps these add up to $\sigma^2 T$, so every tree reflects the same annualized volatility $\sigma$ whatever its step count. Table~\ref{tab:binomial_convergence} prices the same at-the-money call ($S_0=K=\$50$, $r=4\%$, $\sigma=30\%$, $T=1$ year) with CRR trees of increasing size; the price oscillates as it converges, and the error shrinks from \$1.40 at one step to under \$0.001 by 5,000 steps, confirming that Black--Scholes--Merton is the limit of the discrete tree as the step size shrinks to zero.
 
 \begin{booktable}[htbp]{Convergence of the CRR binomial call price to the Black--Scholes--Merton price as the step count grows ($S_0=K=\$50$, $r=4\%$, $\sigma=30\%$, $T=1$ year)}{tab:binomial_convergence}
 \begin{tabular}{rrr}
@@ -396,7 +402,7 @@ Every option considered so far has been European, exercisable only at maturity. 
 
 Consider an American put with the same two-period tree and strike $K=\$50$. At maturity the payoffs are unchanged: $P_{uu}=\$0$, $P_{ud}=\$0$, $P_{dd}=\max(50-40.50,0)=\$9.50$. Working backward, the European continuation value at the down node ($S_d=\$45$ after one down move) is $P_d^{\text{cont}} = [q(0) + (1-q)(9.50)]/1.04 \approx \$4.87$. But immediate exercise at that node is worth $\max(50-45,0)=\$5.00$, which exceeds the continuation value, so an optimal holder would exercise early rather than wait: $P_d^{\text{American}} = \max(5.00, 4.87) = \$5.00$. At the up node, both exercise and continuation are worth \$0 (the put is out of the money after an up move), so $P_u^{\text{American}}=\$0$. Rolling back to today, the continuation value is $[q(0) + (1-q)(5.00)]/1.04 \approx \$2.56$, and since immediate exercise today is worth $\max(50-50,0)=\$0$, the American put is worth $P_0^{\text{American}} \approx \$2.56$.
 
-By contrast, the European put (never allowed to exercise early) is worth only $P_0^{\text{European}} \approx \$2.50$, computed by discounting the same terminal payoffs without ever checking intrinsic value along the way. The American put's extra \$0.07 of value (the full-precision values are \$2.5641 and \$2.4984; subtracting the cent-rounded prices would suggest \$0.06) is the \textbf{early-exercise premium}\index{early exercise}\index{American option!early exercise}, and it exists because early exercise was optimal at the down node. This feature is why American puts (and American calls on dividend-paying underlyings) generally have no closed-form formula like Black--Scholes--Merton and require a tree, a finite-difference method, or a simulation that can check the exercise decision at every point in time.
+By contrast, the European put (never allowed to exercise early) is worth only $P_0^{\text{European}} \approx \$2.50$, computed by discounting the same terminal payoffs without ever checking intrinsic value along the way. The American put's extra \$0.07 of value (the full-precision values are \$2.5641 and \$2.4984; subtracting the cent-rounded prices would suggest \$0.06) is the \textbf{early-exercise premium}\index{early exercise}\index{American option!early exercise}, and it exists because early exercise was optimal at the down node. This feature is why American puts (and American calls on dividend-paying underlyings) generally have no closed-form formula like Black--Scholes--Merton and require a tree, a finite-difference method, or a simulation that can check the exercise decision at every point in time. An American call on a stock that pays no dividends is the exception: put--call parity (Section~\ref{sec:valuation-bsm}) keeps the call's value at or above $S - Ke^{-rT}$, which exceeds the exercise value $S - K$, so exercising early never pays and the call is priced as a European one.
 
 In Figure~\ref{fig:binomial_tree} the two trees share identical stock prices, since $u$, $d$, and $q$ do not depend on the option being priced; only the option values on the bottom line of each node differ. The asterisk at the American put's down node marks where the logic diverges: every other node is a discounted expectation of its children, but $P_d=\$5.00$ replaces a \$4.87 continuation value because immediate exercise is worth more. That single substitution is the entire early-exercise premium.
 
@@ -456,9 +462,9 @@ where $N(\cdot)$ is the standard normal cumulative distribution function\index{n
 \begin{equation*}
 d_1 = \frac{\ln(50/50) + (0.04 + 0.30^2/2) \times 1}{0.30\sqrt{1}} = 0.28333, \qquad d_2 = 0.28333 - 0.30\sqrt{1} = -0.01667,
 \end{equation*}
-and looking up $N(0.28333) = 0.6115$ and $N(-0.01667) = 0.4934$ gives
+and evaluating $N(0.28333) = 0.61154$ and $N(-0.01667) = 0.49335$ (five decimals, since four would not reproduce the price to the cent) gives
 \begin{equation*}
-C = 50(0.6115) - 50\,e^{-0.04}(0.4934) \approx \$6.88.
+C = 50 \times 0.61154 - 50\,e^{-0.04} \times 0.49335 \approx \$6.88.
 \end{equation*}
 This is the price the CRR tree of Table~\ref{tab:binomial_convergence}, calibrated to the same $\sigma=30\%$, approaches as its step size shrinks, not the hand-computed \$4.49 and \$6.27, whose $u=1.2$ and $d=0.9$ imply a lower volatility.
 The corresponding put price is
@@ -469,11 +475,10 @@ and the two prices must satisfy \textbf{put--call parity},
 \begin{equation}
 C + K e^{-rT} = P + S_0,\label{eq:valuation-put-call-parity}
 \end{equation}
-which can be checked directly: $6.88 + 50\,e^{-0.04} = 6.88 + 48.04 = \$54.92$, and $4.92 + 50 = \$54.92$, confirming consistency. Put--call parity\index{put--call parity} holds regardless of any particular pricing model, since it follows from no-arbitrage alone;
-it is therefore a useful sanity check on any option pricing implementation, including a machine learning model trained to approximate option prices.
+which can be checked directly: $6.88 + 50\,e^{-0.04} = 6.88 + 48.04 = \$54.92$, and $4.92 + 50 = \$54.92$, confirming consistency. Put--call parity\index{put--call parity} holds regardless of any particular pricing model, since it follows from no-arbitrage alone: at maturity a call plus a bond paying $K$ is worth $\max(S_T - K, 0) + K = \max(S_T, K)$, and so is a put plus the stock, $\max(K - S_T, 0) + S_T$, so the two portfolios must cost the same today.
+Parity is therefore a useful sanity check on any option pricing implementation, including a machine learning model trained to approximate option prices.
 
-The quantity $N(d_1) = 0.6115$ in this example is also the option's \textbf{delta}\index{delta}\index{Greeks!delta}, the sensitivity of the option price to a one-dollar change in the stock price, and is the first of several \textbf{Greeks} used to
-measure and hedge an option position's risk exposures.
+The quantity $N(d_1) = 0.6115$ in this example is also the option's \textbf{delta}\index{delta}\index{Greeks!delta}, the sensitivity of the option price to a one-dollar change in the stock price. It is the first of several \textbf{Greeks}, which are used together to measure and hedge an option position's risk exposures and, as Section~\ref{sec:valuation-greeks} shows, are the coefficients of a single expansion of its value.
 
 \subsection{The Greeks: Measuring an Option's Risk Exposures}
 \label{sec:valuation-greeks}\index{Greeks}\index{Black--Scholes--Merton model!Greeks}
@@ -486,7 +491,7 @@ the height of the standard normal bell curve at $x$, distinct from $N(x)$, the c
 \begin{equation*}
 \phi(d_1) = \frac{1}{\sqrt{2\pi}}\,e^{-0.28333^2/2} \approx 0.3832.
 \end{equation*}
-The Greeks are the partial derivatives of the option price $C(S, t, \sigma, r)$: delta and \textbf{gamma} with respect to the stock price, \textbf{vega} with respect to volatility, \textbf{theta} with respect to time, and \textbf{rho} with respect to the interest rate. For a European call under Black--Scholes--Merton,
+The Greeks are the partial derivatives of the option price $C(S, t, \sigma, r)$: delta and \textbf{gamma} with respect to the stock price, \textbf{vega} with respect to volatility, \textbf{theta} with respect to time, and \textbf{rho} with respect to the interest rate. Being derivatives, they are also the coefficients of a single Taylor expansion of the price, Equation~\eqref{eq:valuation-greeks-taylor} below, which shows how they act together. For a European call under Black--Scholes--Merton,
 \begin{align*}
 \Delta &= \frac{\partial C}{\partial S} = N(d_1), &\text{(sensitivity to the stock price)} \\
 \Gamma &= \frac{\partial^2 C}{\partial S^2} = \frac{\phi(d_1)}{S_0 \sigma \sqrt{T}}, &\text{(sensitivity of delta itself to the stock price)} \\
@@ -522,7 +527,7 @@ The hedged holder of the option gains when the stock moves by more than $\sigma 
 \weheading{\subsubsection*}{delta-hedging}{Delta Hedging and Its Limits}\index{delta hedging!limits of}
 
 Suppose a market maker sells $1{,}000$ of these call options and immediately delta-hedges by buying $1{,}000 \times 0.6115 = 611.5$ shares. If the stock rises by \$1, from \$50 to \$51, the hedge's stock position gains $611.5 \times \$1 = \$611.50$. Recomputing the exact Black--Scholes--Merton price at $S=\$51$ (holding every other input fixed) gives a new call price of $\$7.500779$, up from $\$6.876632$, so the short option position loses $1{,}000 \times (7.500779 - 6.876632) = \$624.15$ (the four-decimal prices \$7.5008 and \$6.8766 would give \$624.20, a rounding artifact). The hedge does not offset this loss exactly: the net result is $611.50 - 624.15 = -\$12.65$, small relative to the \$6,876.63 received for the 1,000 calls but not zero, because delta is only a first-order (linear) approximation of the option's response to the stock price, the same limitation as the modified-duration approximation for bonds.
-Just as convexity corrected the bond-duration approximation, gamma corrects the delta approximation here: the delta-only prediction for the new option price is $C_0 + \Delta(S_1-S_0) = 6.8766 + 0.6115(1) = \$7.4882$, while adding the gamma correction, $C_0 + \Delta(S_1-S_0) + \tfrac{1}{2}\Gamma(S_1-S_0)^2 = 7.4882 + 0.5(0.0255)(1)^2 \approx \$7.5009$, lands almost exactly on the true recomputed price of \$7.5008. In terms of Equation~\eqref{eq:valuation-greeks-taylor}, the hedge removed the first term and left the second: with full-precision gamma, the gamma term predicts a loss of $1{,}000 \times 0.02555 \times 1^2 / 2 \approx \$12.77$ on the short calls, against the \$12.65 computed above. The small difference comes from the third- and higher-order terms the expansion drops and from rounding the hedge to 611.5 shares.
+Just as convexity corrected the bond-duration approximation, gamma corrects the delta approximation here: the delta-only prediction for the new option price is $C_0 + \Delta(S_1-S_0) = 6.8766 + 0.6115 \times 1 = \$7.4882$, while adding the gamma correction, $C_0 + \Delta(S_1-S_0) + \tfrac{1}{2}\Gamma(S_1-S_0)^2 = 7.4882 + 0.5 \times 0.0255 \times (1)^2 \approx \$7.5009$, lands almost exactly on the true recomputed price of \$7.5008. In terms of Equation~\eqref{eq:valuation-greeks-taylor}, the hedge removed the first term and left the second: with full-precision gamma, the gamma term predicts a loss of $1{,}000 \times 0.02555 \times 1^2 / 2 \approx \$12.77$ on the short calls, against the \$12.65 computed above. The small difference comes from the third- and higher-order terms the expansion drops and from rounding the hedge to 611.5 shares.
 
 A market maker who rebalances only occasionally is therefore exposed to residual gamma risk between rebalances. That risk grows with the size of the stock move (the gamma term grows with its square) and is largest for at-the-money options near expiration, which have the highest gamma. That is why options market makers manage gamma as well as delta, and why one large, sudden move costs a delta-hedged book more than a series of small moves of the same total size.
 
@@ -567,7 +572,7 @@ Strike ($K$) & Market price & Moneyness ($S_0-K$) & Implied volatility \\
 \end{tabular}
 \end{booktable}
 
-The pattern in Table~\ref{tab:vol_skew} is the equity skew described above, not a symmetric smile: implied volatility falls by roughly 16 percentage points, from 40.02\% down to 24.00\%, as the strike rises from \$40 to \$60, with the largest drop, more than six points, between the \$50 and \$55 strikes. The market is pricing more downside risk into this stock than a constant-volatility price would imply: the far-out-of-the-money \$60 call is priced as if volatility were 24\%, while the deep-in-the-money \$40 call is priced as if it were 40\%, sixteen points higher, and by put--call parity the far-out-of-the-money \$40 put implies the same 40\%.
+The pattern in Table~\ref{tab:vol_skew} is the equity skew described above, not a symmetric smile: implied volatility falls by roughly 16 percentage points, from 40.02\% down to 24.00\%, as the strike rises from \$40 to \$60, with the largest drop, more than six points, between the \$50 and \$55 strikes. The market is pricing more downside risk into this stock than a constant-volatility price would imply: the far-out-of-the-money \$60 call is priced as if volatility were 24\%, while the deep-in-the-money \$40 call is priced as if it were 40\%, sixteen points higher, and by put--call parity the far-out-of-the-money \$40 put implies the same 40\%: model call and put prices at any one $\sigma$ satisfy parity, so when market prices satisfy it too, the put and the call at the same strike back out the same $\sigma$.
 
 Table~\ref{tab:vol_skew} fixes maturity at one year and varies only the strike, one slice through what is in general a two-dimensional object. Repeating the same exercise with $T=0.25$ (three months) instead of one year, holding $S_0$, $r$, and the same five strikes fixed, with hypothetical three-month market prices of \$11.28, \$7.10, \$3.58, \$1.13, and \$0.24, produces a second slice:
 \begin{align*}
@@ -575,7 +580,7 @@ K=\$40: &\ 47.03\%, & K=\$45: &\ 40.04\%, & K=\$50: &\ 33.55\%, \\
 K=\$55: &\ 27.04\%, & K=\$60: &\ 24.48\%. & &
 \end{align*}
 Figure~\ref{fig:vol_skew} plots both slices. Both curves slope downward, so the skew is not specific to one maturity.
-More informative, they are not parallel: the three-month curve sits well above the one-year curve at low strikes ($47.03\%$ versus $40.02\%$ at $K=\$40$, a gap of nearly seven points) but the two nearly converge at high strikes ($24.48\%$ versus $24.00\%$ at $K=\$60$, under half a point apart). The three-month skew is steeper, a well-documented pattern: near-term crash protection carries a particularly large premium, since a crash is a short, sudden event, while longer-dated options leave more time for volatility to mean-revert, flattening the skew.
+More informative, they are not parallel: the three-month curve sits well above the one-year curve at low strikes ($47.03\%$ versus $40.02\%$ at $K=\$40$, a gap of about seven points) but the two nearly converge at high strikes ($24.48\%$ versus $24.00\%$ at $K=\$60$, under half a point apart). The three-month skew is steeper, a well-documented pattern: near-term crash protection carries a particularly large premium, since a crash is a short, sudden event, while longer-dated options leave more time for volatility to mean-revert, flattening the skew.
 This joint variation across strike and maturity is what the \textbf{volatility surface}\index{volatility surface} describes: a grid of implied volatilities, one for every traded combination of strike and maturity, of which Table~\ref{tab:vol_skew} and its three-month counterpart are two cross-sections.
 
 \begin{bookfigure}[htbp]{Implied volatility skews for one-year and three-month calls}{fig:vol_skew}
@@ -617,8 +622,8 @@ The data are high-dimensional and highly structured: strike, maturity, underlyin
 A single option's implied volatility can be distorted by events at one company, and no single option
 summarizes the market's volatility expectations. The \textbf{Cboe Volatility Index}\index{Cboe Volatility Index (VIX)} (VIX), often called the market's
 ``fear gauge,'' combines the prices of out-of-the-money S\&P 500 index options across a wide range of strikes, at the two expirations that bracket 30 days, into one number, with a model-free
-methodology \parencite[following][]{brittenjones2000option} that never inverts the Black--Scholes--Merton formula: the volatility surface
-condensed into one index. Quoted as an annualized percentage covering the next 30 days, VIX typically trades between
+methodology that never inverts the Black--Scholes--Merton formula: the volatility surface
+condensed into one index. The formula, which Cboe adopted in 2003, applies the variance-swap replication of \textcite{demeterfi1999more}, and the quantity it estimates is the model-free implied variance of \textcite{brittenjones2000option}. Quoted as an annualized percentage covering the next 30 days, VIX typically trades between
 $12\%$ and $20\%$ in calm markets. Futures, options, and exchange-traded products are written on it, and it recurs in this book as a
 market-wide risk signal: a regime filter for trading strategies in Chapter~\chnum{algotrading}, and a price-based
 complement to the text-based sentiment measures of Chapter~\chnum{nlp}.
@@ -626,11 +631,11 @@ complement to the text-based sentiment measures of Chapter~\chnum{nlp}.
 Figure~\ref{fig:ch5-vix} shows VIX's daily closing history from January 1990, the start of the history Cboe computed when it launched the index in 1993, through July 9, 2026, downloaded from Cboe's own single-file history of the index. (The companion notebook falls back to Yahoo Finance\index{yfinance} if that file cannot be reached; the two sources differ on a handful of trading days and small revisions but agree on every value quoted here.) The largest spikes are labeled\index{Cboe Volatility Index (VIX)!spikes}: the 1998
 collapse of Long-Term Capital Management amid the Russian sovereign default (Chapter~\chnum{markets}; $45.74$), the September 2001 terrorist attacks ($43.74$), the mid-2002
 selloff around the WorldCom bankruptcy and accounting scandals, late in the dot-com bear market ($45.08$), the 2008 global financial crisis ($80.86$), the May 2010
-Flash Crash (Chapter~\chnum{markets}'s own case study; $40.95$), the August 2011 U.S. sovereign credit downgrade ($48.00$), the August 2015 selloff triggered by a surprise
+Flash Crash (Chapter~\chnum{markets}'s own case study; $40.95$ at the close the day after), the August 2011 U.S. sovereign credit downgrade ($48.00$), the August 2015 selloff triggered by a surprise
 Chinese currency devaluation ($40.74$), the February 2018 ``Volmageddon'' collapse of short-volatility exchange-traded products ($37.32$), the March 2020
 COVID-19 selloff (the all-time closing high of $82.69$), the August 2024 yen carry-trade unwind, when a surprise Bank of Japan rate hike met a weak U.S. jobs
 report ($65.73$ intraday, $38.57$ at the close), and the April 2025 tariff war ($52.33$, the third-highest peak of any VIX episode on record, behind only 2008 and 2020, although dozens of individual daily closes during those two crises were higher). Every spike has the same shape:
-VIX drifts in a narrow band, jumps to $40\%$--$80\%$ or more within days when a shock forces a repricing of risk, then subsides once the acute
+VIX drifts in a narrow band, jumps within days, in most of these episodes to $40\%$ or more, when a shock forces a repricing of risk, then subsides once the acute
 phase passes. This is the volatility clustering and mean reversion that Chapter~\chnum{timeseries}'s GARCH(1,1) recursion models\index{volatility clustering}\index{mean reversion}.
 
 Not every geopolitical shock qualifies: the June 2025 Israel--Iran conflict and the accompanying U.S. strikes on Iranian nuclear facilities left VIX only in the
@@ -715,7 +720,7 @@ PV(\text{Years 3--5 FCFF}) = \frac{3.52}{1.080786} + \frac{6.0}{1.080786^2} + \f
 \end{equation*}
 and the terminal value at the end of Year 5, using the Gordon growth formula\index{terminal value}\index{Gordon growth model} on Year 6's FCFF, is
 \begin{equation*}
-TV_5 = \frac{9.0(1.03)}{0.080786 - 0.03} \approx \$182.53 \text{ million}, \qquad PV(TV_5) = \frac{182.53}{1.080786^3} \approx \$144.58 \text{ million},
+TV_5 = \frac{9.0 \times 1.03}{0.080786 - 0.03} \approx \$182.53 \text{ million}, \qquad PV(TV_5) = \frac{182.53}{1.080786^3} \approx \$144.58 \text{ million},
 \end{equation*}
 discounted three periods, not five, because $TV_5$ sits at the end of Year 5, exactly as far from the valuation date as Year 5's own cash flow. The DCF enterprise value, the sum of the two present values, is $\$160.11$ million, and subtracting net debt of $\$58.0 - \$9.0 = \$49.0$ million gives an implied equity value of approximately $\$111.11$ million. (Discounting at the rounded $8.08\%$ instead would give $\$111.06$ million: the terminal value, which divides by $\text{WACC} - g$, amplifies even a rounding-level change in the discount rate.)
 
@@ -809,9 +814,9 @@ The exercises draw on every major tool in this chapter, and several build on the
     \item\label{ex:valuation-option-to-wait} Using Section~\ref{sec:valuation-real-options}'s option-to-wait example, recompute the value of waiting one year if the deposit's up-state value were $\$90$ million instead of $\$70$ million (down-state value, development cost, today's \$50 million value, and the risk-free rate unchanged). Do it twice: first holding the probability at $0.5$, then using the risk-neutral probability $q$ implied by the new up-state value. Show that the first calculation raises the option's present value by less than half of the \$20 million increase in the up-state value, and explain why only the second calculation is consistent with no arbitrage.
     \item\label{ex:valuation-terminal-growth} Using Section~\ref{sec:valuation-meridian}'s Meridian DCF as a template, recompute the enterprise and equity value if the terminal growth rate were $g=2\%$ instead of $3\%$, holding the WACC and the Years 3--5 free cash flow to the firm fixed, and explain why the terminal growth assumption has such a large effect on the total valuation.
     \item A junior analyst values Meridian by discounting its free cash flow after interest (\$0.52, \$3.0, and \$6.0 million in Years 3--5) at the WACC, finds an equity value of about \$55 million, half the multiples-based value, and concludes that one of the two methods must simply be ``wrong'' and should be discarded. Explain what is inconsistent in the analyst's DCF. Then, drawing on Section~\ref{sec:valuation-meridian}, explain why even two correctly computed valuations that disagree would not justify discarding one of them.
-    \item Using Table~\ref{tab:yield_curve}, compute the implied 1-year forward rate spanning years 4 to 5 using the 5-year and (assumed) 4-year spot rates of $4.8\%$ and $4.7\%$ respectively, and compare it to the two forward rates already computed in the text.
+    \item Using Table~\ref{tab:yield_curve}, compute the implied 1-year forward rate spanning years 4 to 5 from a 4-year spot rate of $4.7\%$ (assumed, since the table has none) and the 5-year spot rate of $4.8\%$, and compare it to the two forward rates already computed in the text.
     \item Using this chapter's delta-hedging example, recompute the hedge's net profit and loss (P\&L) if the stock instead falls from \$50 to \$49 (holding the number of shares hedged and all other option inputs fixed), and explain why the sign of the residual hedging error is the same as in the original up-move example even though the stock moved in the opposite direction.
-    \item \textbf{Challenge (real data).} Trace a real implied-volatility skew, as Section~\ref{sec:vol-skew-example} did for hypothetical prices. Option chains in \texttt{yfinance} are available only for the current date, not historically, so record the date and time of your download and expect your numbers to differ from anyone else's. (a) For the S\&P 500 ETF SPY, download the spot price, the current 13-week Treasury bill yield (ticker \texttt{\^{}IRX}) as the risk-free rate, and the option chain (\texttt{Ticker("SPY").option\_chain(expiry)}) for the first expiry at least 30 days away. (b) For strikes from about $85\%$ to $110\%$ of spot, take the bid--ask midpoint of the out-of-the-money option at each strike, converting each put to the equivalent call price with put--call parity, Equation~\eqref{eq:valuation-put-call-parity}, and invert the Black--Scholes--Merton formula, Equation~\eqref{eq:valuation-bsm}, numerically for $\hat\sigma$. (c) Plot $\hat\sigma$ against moneyness $K/S_0$, and say whether you see a skew or a smile. (d) Name two simplifications in this procedure (the chapter's formula ignores SPY's dividends, and SPY options are American) and the direction in which each could bias your implied volatilities, and explain what you would do with quotes whose bid is zero, as happens outside trading hours.
+    \item \textbf{Challenge (real data).} Trace a real implied-volatility skew, as Section~\ref{sec:vol-skew-example} did for hypothetical prices. Option chains in \texttt{yfinance} are available only for the current date, not historically, so record the date and time of your download and expect your numbers to differ from anyone else's. (a) For the S\&P 500 ETF SPY, download the spot price, the current 13-week Treasury bill yield (ticker \texttt{\^{}IRX}) as the risk-free rate, and the option chain (\texttt{Ticker("SPY").option\_chain(expiry)}) for the first expiration date at least 30 days away. (b) For strikes from about $85\%$ to $110\%$ of spot, take the bid--ask midpoint of the out-of-the-money option at each strike, converting each put to the equivalent call price with put--call parity, Equation~\eqref{eq:valuation-put-call-parity}, and invert the Black--Scholes--Merton formula, Equation~\eqref{eq:valuation-bsm}, numerically for $\hat\sigma$. (c) Plot $\hat\sigma$ against moneyness $K/S_0$, and say whether you see a skew or a smile. (d) Name two simplifications in this procedure (the chapter's formula ignores SPY's dividends, and SPY options are American) and the direction in which each could bias your implied volatilities, and explain what you would do with quotes whose bid is zero, as happens outside trading hours.
 \end{enumerate}
 
 \notocsection{Further Reading}
@@ -825,7 +830,8 @@ The exercises draw on every major tool in this chapter, and several build on the
     \item \frcite{brealey2025principles} Covers real options and the cost-of-capital material from a corporate finance perspective, complementing the more market-oriented treatment in this chapter.
     \item \frcite{black1976studies} The original leverage-effect explanation for the equity volatility skew discussed in this chapter's implied-volatility section.
     \item \frcite{rubinstein1994implied} The ``crashophobia'' explanation for the post-1987 equity skew discussed in this chapter's implied-volatility section.
-    \item \frcite{brittenjones2000option} The model-free methodology underlying the VIX index discussed in this chapter's volatility-surface section.
+    \item \frcite{demeterfi1999more} The variance-swap replication on which the VIX formula rests, discussed in this chapter's volatility-surface section.
+    \item \frcite{brittenjones2000option} The model-free implied variance that the VIX estimates, discussed in the same section.
 \end{itemize}
 
 \end{document}

@@ -112,3 +112,7 @@ __pycache__/
 
 # Work records (internal; they describe the private Chinese edition). Never publish.
 records/
+
+# Source documents kept for reference (regulatory letters downloaded for fact-checking). Not ours to publish.
+# Unanchored, per this file's standing rule.
+SR2602.pdf
