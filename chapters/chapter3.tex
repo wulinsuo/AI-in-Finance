@@ -473,7 +473,7 @@ As the stock price $P$ moves, the trader's liability, the cost of buying back th
 \end{equation*}
 For short positions in stocks priced at \$5 or more, Rule 4210 of the Financial Industry Regulatory Authority (FINRA) requires a \textbf{maintenance margin} of at least $30\%$\index{margin!maintenance margin} of the current value of the short position (many brokers require more), meaning $\text{Equity}(P)/100P \geq 0.30$. Setting this ratio equal to $0.30$ and solving for $P$ gives the price at which a margin call is triggered:
 \begin{equation*}
-7{,}500 - 100P = 0.30(100P) \quad\Longrightarrow\quad 7{,}500 = 130P \quad\Longrightarrow\quad P \approx \$57.69.
+7{,}500 - 100P = 0.30 \times 100P \quad\Longrightarrow\quad 7{,}500 = 130P \quad\Longrightarrow\quad P \approx \$57.69.
 \end{equation*}
 At this price ($7{,}500/130$ at full precision), equity has fallen to $\$1{,}730.77$, exactly $30\%$ of the trader's liability, confirming the calculation. A price increase of only $15.38\%$, from $\$50$ to $\$57.69$, triggers a margin call on a position that started with $150\%$ initial margin, which shows how leverage compounds a short seller's losses. The loss on the position is $\$769.23$, but it consumes $30.77\%$ of the trader's own $\$2{,}500$ of capital, twice the adverse price move in percentage terms. If the trader cannot deposit more funds once the call is issued, the broker buys back some or all of the borrowed shares on the trader's behalf at whatever price is available. This is the same price-insensitive trading into a moving market that the Flash Crash vignette describes and, at the scale of a whole leveraged fund, the 1998 near-collapse of the hedge fund Long-Term Capital Management (LTCM), discussed later in this chapter.
 
